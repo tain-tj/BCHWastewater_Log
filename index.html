@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ระบบบันทึกคุณภาพน้ำเสียประจำวัน | Wastewater Log</title>
 
-  <!-- Fonts: Prompt & Sarabun -->
+  <!-- Fonts: Prompt -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -41,7 +41,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Top App Header */
     .app-header {
       background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
       color: #fff;
@@ -83,7 +82,6 @@
     }
     .sync-pill:active { transform: scale(0.96); }
 
-    /* Desktop Tabs inside Header */
     .desktop-nav { display: none; }
     @media (min-width: 768px) {
       body { padding-bottom: 32px; }
@@ -107,7 +105,6 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.12);
     }
 
-    /* Main Container */
     .main-wrap {
       max-width: 1120px;
       margin: -10px auto 0;
@@ -116,7 +113,6 @@
       z-index: 10;
     }
 
-    /* Cards */
     .modern-card {
       background: var(--surface);
       border-radius: var(--radius);
@@ -148,7 +144,6 @@
       font-size: 0.85rem;
     }
 
-    /* Form Controls */
     .form-label {
       font-size: 0.82rem;
       font-weight: 500;
@@ -186,7 +181,6 @@
       font-weight: 500;
     }
 
-    /* Status Chip Selector */
     .chip-group {
       display: flex;
       flex-wrap: wrap;
@@ -223,7 +217,6 @@
       box-shadow: 0 3px 10px rgba(239, 68, 68, 0.28);
     }
 
-    /* Submit CTA */
     .btn-submit {
       background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
       border: none;
@@ -237,7 +230,6 @@
     }
     .btn-submit:active { transform: scale(0.98); }
 
-    /* KPI Cards */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -284,7 +276,6 @@
       font-weight: 500;
     }
 
-    /* Status Badges */
     .st-badge {
       display: inline-flex;
       align-items: center;
@@ -299,7 +290,6 @@
     .st-warn { background: #fef3c7; color: #b45309; }
     .st-fail { background: #fee2e2; color: #b91c1c; }
 
-    /* Chart Container */
     .chart-box {
       position: relative;
       height: 270px;
@@ -309,7 +299,6 @@
       .chart-box { height: 320px; }
     }
 
-    /* Mobile Record Cards */
     .record-item {
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -333,7 +322,6 @@
     .metric-mini .m-lbl { font-size: 0.65rem; color: #64748b; }
     .metric-mini .m-num { font-size: 0.88rem; font-weight: 600; color: #0f172a; }
 
-    /* Bottom Navigation (Mobile) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -410,18 +398,18 @@
 
       <div class="d-flex align-items-center gap-2">
         <div class="desktop-nav">
-          <button class="nav-pill-btn active" data-view="formView">
+          <button type="button" class="nav-pill-btn active" data-view="formView">
             <i class="fa-solid fa-pen-to-square me-1"></i> บันทึกประจำวัน
           </button>
-          <button class="nav-pill-btn" data-view="dashboardView">
+          <button type="button" class="nav-pill-btn" data-view="dashboardView">
             <i class="fa-solid fa-chart-line me-1"></i> Dashboard
           </button>
-          <button class="nav-pill-btn" data-view="historyView">
+          <button type="button" class="nav-pill-btn" data-view="historyView">
             <i class="fa-solid fa-clock-rotate-left me-1"></i> ประวัติทั้งหมด
           </button>
         </div>
 
-        <button id="btnSync" class="sync-pill" title="รีเฟรชข้อมูลล่าสุด">
+        <button type="button" id="btnSync" class="sync-pill" title="รีเฟรชข้อมูลล่าสุด">
           <i id="syncIcon" class="fa-solid fa-rotate"></i>
           <span id="syncText">พร้อมใช้งาน</span>
         </button>
@@ -434,7 +422,7 @@
     <div id="demoBanner" class="demo-banner d-none">
       <i class="fa-solid fa-flask fs-5 text-warning"></i>
       <div>
-        <strong>โหมดทดสอบ (Demo Mode):</strong> แสดงข้อมูลตัวอย่างเดือน พ.ย. 2026 จากใบงานแนบ — เมื่อต้องการเชื่อมต่อ Google Sheets จริง ให้นำ URL จาก Google Apps Script มาใส่ในตัวแปร <code>GAS_URL</code>
+        <strong>โหมดทดสอบ (Demo Mode):</strong> แสดงข้อมูลตัวอย่างเดือน พ.ย. 2026 — เมื่อต้องการเชื่อมต่อ Google Sheets จริง ให้นำ URL จาก Google Apps Script มาใส่ในตัวแปร <code>GAS_URL</code>
       </div>
     </div>
 
@@ -443,7 +431,6 @@
       <form id="wwForm" novalidate>
         <input type="hidden" id="editId" value="">
 
-        <!-- Edit Mode Alert -->
         <div id="editModeBar" class="alert alert-warning py-2 px-3 rounded-4 d-none d-flex justify-content-between align-items-center mb-3">
           <span class="small fw-medium"><i class="fa-solid fa-pen me-1"></i> กำลังแก้ไขข้อมูลวันที่ <strong id="editDateLabel"></strong></span>
           <button type="button" class="btn btn-sm btn-outline-dark rounded-pill py-0 px-2" id="btnCancelEdit">ยกเลิก</button>
@@ -474,7 +461,7 @@
           </div>
         </div>
 
-        <!-- 2. น้ำปล่อยทิ้ง (Discharge) -->
+        <!-- 2. น้ำปล่อยทิ้ง -->
         <div class="modern-card">
           <div class="section-title">
             <i class="fa-solid fa-faucet-drip"></i> ส่วนที่ 1: น้ำปล่อยทิ้ง (Discharge)
@@ -513,7 +500,7 @@
           </div>
         </div>
 
-        <!-- 3. บ่อเติมอากาศ (Aeration Tank) -->
+        <!-- 3. บ่อเติมอากาศ -->
         <div class="modern-card">
           <div class="section-title">
             <i class="fa-solid fa-flask-vial"></i> ส่วนที่ 2: บ่อเติมอากาศ (Aeration Tank)
@@ -553,7 +540,7 @@
           </div>
         </div>
 
-        <!-- 4. เวลาทำงานมอเตอร์เป่าลม (Collapsible Optional) -->
+        <!-- 4. Hour Meter -->
         <div class="modern-card">
           <div class="d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#hourMeterCollapse">
             <div class="section-title mb-0">
@@ -595,7 +582,6 @@
 
     <!-- ==================== VIEW 2: DASHBOARD ==================== -->
     <section id="dashboardView" class="view-section">
-      <!-- Filter Card -->
       <div class="modern-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div class="section-title mb-0">
@@ -650,12 +636,10 @@
             </select>
           </div>
           <div class="col-6 col-md-3">
-            <label class="form-label"><span>ผู้ตรวจเช็ค / ค้นหา</span></label>
-            <div class="input-group input-group-sm">
-              <select id="fltInspector" class="form-select form-select-sm">
-                <option value="ALL">ผู้ตรวจทุกคน</option>
-              </select>
-            </div>
+            <label class="form-label"><span>ผู้ตรวจเช็ค</span></label>
+            <select id="fltInspector" class="form-select form-select-sm">
+              <option value="ALL">ผู้ตรวจทุกคน</option>
+            </select>
           </div>
         </div>
       </div>
@@ -745,15 +729,15 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="bnav-item active" data-view="formView">
+    <button type="button" class="bnav-item active" data-view="formView">
       <i class="fa-solid fa-pen-to-square"></i>
       <span>บันทึกประจำวัน</span>
     </button>
-    <button class="bnav-item" data-view="dashboardView">
+    <button type="button" class="bnav-item" data-view="dashboardView">
       <i class="fa-solid fa-chart-pie"></i>
       <span>Dashboard</span>
     </button>
-    <button class="bnav-item" data-view="historyView">
+    <button type="button" class="bnav-item" data-view="historyView">
       <i class="fa-solid fa-clock-rotate-left"></i>
       <span>ประวัติ (<span id="navCountBadge">0</span>)</span>
     </button>
@@ -788,15 +772,15 @@
     const isDemoMode = !GAS_URL || GAS_URL.indexOf('PASTE_YOUR_GAS') !== -1;
 
     // =====================================================================
-    // UTILITIES
+    // UTILITIES (DOM-based escaping ป้องกัน error จากการคัดลอก HTML Entity)
     // =====================================================================
     function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+      if (str === null || str === undefined) return '';
+      const div = document.createElement('div');
+      div.textContent = String(str);
+      return div.innerHTML
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
     }
 
     function parseYMD(ymd) {
@@ -819,13 +803,13 @@
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return y + '-' + m + '-' + day;
     }
 
     function formatThaiDate(ymd) {
       const p = parseYMD(ymd);
       if (!p) return ymd || '-';
-      return `${p.d} ${THAI_MONTH_SHORT[p.m]} ${p.y}`;
+      return p.d + ' ' + THAI_MONTH_SHORT[p.m] + ' ' + p.y;
     }
 
     function evaluateStatusClient(rec) {
@@ -879,7 +863,7 @@
         ['2026-11-25', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.78, 29.9, 4.3, ''],
         ['2026-11-26', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.78, 29.9, 4.2, '']
       ];
-      return raw.map((r, idx) => {
+      return raw.map(function (r, idx) {
         const rec = {
           id: 'DEMO-' + (idx + 1),
           date: r[0],
@@ -890,25 +874,31 @@
           temp: r[4],
           doVal: r[5],
           sv30: r[6],
-          hm1: '', hm2: '', hm3: '',
+          hm1: '',
+          hm2: '',
+          hm3: '',
           inspector: 'คุณไพบูลย์ เย็นรัมย์',
           remarks: r[1] === 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว' ? 'แจ้งซ่อมปั๊มดูดคลอรีนแล้ว' : '',
           updatedAt: r[0] + ' 08:30:00'
         };
         rec.status = evaluateStatusClient(rec);
         return rec;
-      }).sort((a, b) => (a.date < b.date ? 1 : -1));
+      }).sort(function (a, b) {
+        return a.date < b.date ? 1 : -1;
+      });
     }
 
     // =====================================================================
     // NAVIGATION & UI STATE
     // =====================================================================
     function switchView(viewId) {
-      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(function (el) {
+        el.classList.remove('active');
+      });
       const target = document.getElementById(viewId);
       if (target) target.classList.add('active');
 
-      document.querySelectorAll('[data-view]').forEach(btn => {
+      document.querySelectorAll('[data-view]').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.view === viewId);
       });
 
@@ -928,7 +918,7 @@
     }
 
     // =====================================================================
-    // DATA LAYER (SWR: LocalStorage Instant Load + Background GAS Fetch)
+    // DATA LAYER (LocalStorage Instant Load + Background GAS Fetch)
     // =====================================================================
     function loadFromLocalCache() {
       try {
@@ -947,7 +937,7 @@
       } catch (e) {}
     }
 
-    async function fetchRecords(forceToast = false) {
+    async function fetchRecords(forceToast) {
       if (isDemoMode) {
         document.getElementById('demoBanner').classList.remove('d-none');
         const cached = loadFromLocalCache();
@@ -960,10 +950,8 @@
 
       setSyncState('loading', 'กำลังซิงค์...');
       try {
-        const res = await fetch(`${GAS_URL}?action=getData&_t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
+        const url = GAS_URL + '?action=getData&_t=' + Date.now();
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
         const json = await res.json();
         if (!json.ok) throw new Error(json.message || 'โหลดข้อมูลไม่สำเร็จ');
 
@@ -974,9 +962,12 @@
 
         if (forceToast) {
           Swal.fire({
-            toast: true, position: 'top-end', icon: 'success',
-            title: `ดึงข้อมูลล่าสุดแล้ว (${allRecords.length} รายการ)`,
-            showConfirmButton: false, timer: 1600
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'ดึงข้อมูลล่าสุดแล้ว (' + allRecords.length + ' รายการ)',
+            showConfirmButton: false,
+            timer: 1600
           });
         }
       } catch (err) {
@@ -1000,61 +991,61 @@
     function updateFyPreview() {
       const ymd = document.getElementById('inpDate').value;
       const fy = getFiscalYear(ymd);
-      document.getElementById('inpFyPreview').value = `FY ${fy} (พ.ค. ${fy} - เม.ย. ${fy + 1})`;
+      document.getElementById('inpFyPreview').value = 'FY ' + fy + ' (พ.ค. ' + fy + ' - เม.ย. ' + (fy + 1) + ')';
+    }
+
+    function setInputBadge(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'input-badge ' + cls;
     }
 
     function updateLiveBadges() {
-      const setB = (id, text, cls) => {
-        const el = document.getElementById(id);
-        el.textContent = text;
-        el.className = 'input-badge ' + cls;
-      };
-
       const clVal = document.getElementById('inpResCl2').value;
       if (clVal === '') {
-        setB('badgeCl2', 'เกณฑ์ < 1 ppm', 'bg-light text-secondary');
+        setInputBadge('badgeCl2', 'เกณฑ์ < 1 ppm', 'bg-light text-secondary');
       } else if (Number(clVal) < 1) {
-        setB('badgeCl2', 'ผ่านเกณฑ์', 'st-ok');
+        setInputBadge('badgeCl2', 'ผ่านเกณฑ์', 'st-ok');
       } else {
-        setB('badgeCl2', 'เกินเกณฑ์ (>=1)', 'st-fail');
+        setInputBadge('badgeCl2', 'เกินเกณฑ์ (>=1)', 'st-fail');
       }
 
       const phVal = document.getElementById('inpPh').value;
       if (phVal === '') {
-        setB('badgePh', 'เกณฑ์ 5–9', 'bg-light text-secondary');
+        setInputBadge('badgePh', 'เกณฑ์ 5–9', 'bg-light text-secondary');
       } else if (Number(phVal) >= 5 && Number(phVal) <= 9) {
-        setB('badgePh', 'ผ่านเกณฑ์', 'st-ok');
+        setInputBadge('badgePh', 'ผ่านเกณฑ์', 'st-ok');
       } else {
-        setB('badgePh', 'เกินเกณฑ์', 'st-fail');
+        setInputBadge('badgePh', 'เกินเกณฑ์', 'st-fail');
       }
 
       const tempVal = document.getElementById('inpTemp').value;
       if (tempVal === '') {
-        setB('badgeTemp', 'เกณฑ์ < 45 °C', 'bg-light text-secondary');
+        setInputBadge('badgeTemp', 'เกณฑ์ < 45 °C', 'bg-light text-secondary');
       } else if (Number(tempVal) < 45) {
-        setB('badgeTemp', 'ผ่านเกณฑ์', 'st-ok');
+        setInputBadge('badgeTemp', 'ผ่านเกณฑ์', 'st-ok');
       } else {
-        setB('badgeTemp', 'สูงเกินเกณฑ์', 'st-fail');
+        setInputBadge('badgeTemp', 'สูงเกินเกณฑ์', 'st-fail');
       }
 
       const doVal = document.getElementById('inpDo').value;
       if (doVal === '') {
-        setB('badgeDo', 'เกณฑ์ >= 2', 'bg-light text-secondary');
+        setInputBadge('badgeDo', 'เกณฑ์ >= 2', 'bg-light text-secondary');
       } else if (Number(doVal) >= 2) {
-        setB('badgeDo', 'ผ่านเกณฑ์', 'st-ok');
+        setInputBadge('badgeDo', 'ผ่านเกณฑ์', 'st-ok');
       } else {
-        setB('badgeDo', 'ต่ำกว่าเกณฑ์', 'st-fail');
+        setInputBadge('badgeDo', 'ต่ำกว่าเกณฑ์', 'st-fail');
       }
 
       const svVal = document.getElementById('inpSv30').value;
       if (svVal === '') {
-        setB('badgeSv30', 'มาตรฐาน 150–300', 'bg-light text-secondary');
+        setInputBadge('badgeSv30', 'มาตรฐาน 150–300', 'bg-light text-secondary');
       } else if (Number(svVal) >= 150 && Number(svVal) <= 300) {
-        setB('badgeSv30', 'สมดุลดี', 'st-ok');
+        setInputBadge('badgeSv30', 'สมดุลดี', 'st-ok');
       } else if (Number(svVal) < 150) {
-        setB('badgeSv30', 'ตะกอนน้อย (<150)', 'st-warn');
+        setInputBadge('badgeSv30', 'ตะกอนน้อย (<150)', 'st-warn');
       } else {
-        setB('badgeSv30', 'ตะกอนสูง (>300)', 'st-warn');
+        setInputBadge('badgeSv30', 'ตะกอนสูง (>300)', 'st-warn');
       }
     }
 
@@ -1073,7 +1064,7 @@
 
     function selectClChip(val) {
       document.getElementById('inpClStatus').value = val;
-      document.querySelectorAll('#clStatusChips .chip-btn').forEach(btn => {
+      document.querySelectorAll('#clStatusChips .chip-btn').forEach(function (btn) {
         btn.classList.toggle('active', btn.dataset.val === val);
       });
     }
@@ -1114,12 +1105,11 @@
       };
       payloadData.status = evaluateStatusClient(payloadData);
 
-      // แจ้งเตือนหากวันที่นี้เคยบันทึกแล้ว (เฉพาะกรณีเพิ่มใหม่)
-      if (!payloadData.id && allRecords.some(r => r.date === date)) {
+      if (!payloadData.id && allRecords.some(function (r) { return r.date === date; })) {
         const dupConfirm = await Swal.fire({
           icon: 'question',
           title: 'พบข้อมูลของวันที่นี้แล้ว',
-          text: `วันที่ ${formatThaiDate(date)} มีบันทึกในระบบอยู่แล้ว ต้องการบันทึกเพิ่มอีก 1 รายการหรือไม่?`,
+          text: 'วันที่ ' + formatThaiDate(date) + ' มีบันทึกในระบบอยู่แล้ว ต้องการบันทึกเพิ่มอีก 1 รายการหรือไม่?',
           showCancelButton: true,
           confirmButtonText: 'บันทึกเพิ่ม',
           cancelButtonText: 'ยกเลิก',
@@ -1128,21 +1118,23 @@
         if (!dupConfirm.isConfirmed) return;
       }
 
-      // Confirmation Preview Modal
+      const clDetail = payloadData.resCl2 !== '' ? (' (' + escapeHtml(payloadData.resCl2) + ' ppm)') : '';
+      const svDetail = payloadData.sv30 !== '' ? (escapeHtml(payloadData.sv30) + ' ml/l') : '-';
+      const previewHtml =
+        '<div class="text-start small bg-light p-3 rounded-3 border">' +
+          '<div class="d-flex justify-content-between mb-2">' +
+            '<strong>วันที่: ' + escapeHtml(formatThaiDate(date)) + '</strong>' +
+            getStatusBadgeHtml(payloadData.status) +
+          '</div>' +
+          '<div>คลอรีน: <strong>' + escapeHtml(payloadData.clStatus) + '</strong>' + clDetail + '</div>' +
+          '<div class="mt-1">pH: <strong>' + escapeHtml(ph) + '</strong> | อุณหภูมิ: <strong>' + escapeHtml(temp) + ' °C</strong></div>' +
+          '<div>DO: <strong>' + escapeHtml(doVal) + ' ppm</strong> | SV-30: <strong>' + svDetail + '</strong></div>' +
+          '<div class="mt-1 text-muted">ผู้ตรวจ: ' + escapeHtml(inspector) + '</div>' +
+        '</div>';
+
       const confirmRes = await Swal.fire({
         title: payloadData.id ? 'ยืนยันการแก้ไขข้อมูล?' : 'ยืนยันการบันทึกข้อมูล?',
-        html: `
-          <div class="text-start small bg-light p-3 rounded-3 border">
-            <div class="d-flex justify-content-between mb-2">
-              <strong>วันที่: ${escapeHtml(formatThaiDate(date))}</strong>
-              ${getStatusBadgeHtml(payloadData.status)}
-            </div>
-            <div>คลอรีน: <strong>${escapeHtml(payloadData.clStatus)}</strong> ${payloadData.resCl2 !== '' ? `(${escapeHtml(payloadData.resCl2)} ppm)` : ''}</div>
-            <div class="mt-1">pH: <strong>${escapeHtml(ph)}</strong> | อุณหภูมิ: <strong>${escapeHtml(temp)} °C</strong></div>
-            <div>DO: <strong>${escapeHtml(doVal)} ppm</strong> | SV-30: <strong>${payloadData.sv30 !== '' ? escapeHtml(payloadData.sv30) + ' ml/l' : '-'}</strong></div>
-            <div class="mt-1 text-muted">ผู้ตรวจ: ${escapeHtml(inspector)}</div>
-          </div>
-        `,
+        html: previewHtml,
         icon: payloadData.status === 'เกินมาตรฐาน' ? 'warning' : 'question',
         showCancelButton: true,
         confirmButtonText: '<i class="fa-solid fa-check me-1"></i> บันทึกข้อมูล',
@@ -1156,8 +1148,7 @@
 
       if (isDemoMode) {
         const nowStr = getTodayYMD() + ' ' + new Date().toTimeString().slice(0, 8);
-        const rec = {
-          ...payloadData,
+        const rec = Object.assign({}, payloadData, {
           id: payloadData.id || ('DEMO-' + Date.now()),
           resCl2: payloadData.resCl2 !== '' ? Number(payloadData.resCl2) : '',
           ph: Number(payloadData.ph),
@@ -1165,13 +1156,13 @@
           doVal: Number(payloadData.doVal),
           sv30: payloadData.sv30 !== '' ? Number(payloadData.sv30) : '',
           updatedAt: nowStr
-        };
+        });
         if (payloadData.id) {
-          allRecords = allRecords.map(r => r.id === payloadData.id ? rec : r);
+          allRecords = allRecords.map(function (r) { return r.id === payloadData.id ? rec : r; });
         } else {
           allRecords.unshift(rec);
         }
-        allRecords.sort((a, b) => (a.date < b.date ? 1 : -1));
+        allRecords.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
         saveToLocalCache(allRecords);
         onDataUpdated();
         resetFormToNew();
@@ -1182,11 +1173,10 @@
       Swal.fire({
         title: 'กำลังบันทึกข้อมูล...',
         allowOutsideClick: false,
-        didOpen: () => Swal.showLoading()
+        didOpen: function () { Swal.showLoading(); }
       });
 
       try {
-        // ใช้ text/plain เพื่อเลี่ยง CORS Preflight ทำให้ส่งเข้า GAS เร็วมาก
         const res = await fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1195,14 +1185,13 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.message || 'บันทึกไม่สำเร็จ');
 
-        // อัปเดต State ทันทีโดยไม่ต้องรอโหลดทั้งชีตใหม่
         const saved = json.record;
         if (payloadData.id) {
-          allRecords = allRecords.map(r => r.id === saved.id ? saved : r);
+          allRecords = allRecords.map(function (r) { return r.id === saved.id ? saved : r; });
         } else {
           allRecords.unshift(saved);
         }
-        allRecords.sort((a, b) => (a.date < b.date ? 1 : -1));
+        allRecords.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
         saveToLocalCache(allRecords);
         onDataUpdated();
         resetFormToNew();
@@ -1210,7 +1199,7 @@
         Swal.fire({
           icon: 'success',
           title: 'บันทึกข้อมูลเรียบร้อย',
-          text: `สถานะภาพรวม: ${saved.status}`,
+          text: 'สถานะภาพรวม: ' + saved.status,
           timer: 1800,
           showConfirmButton: false
         });
@@ -1226,33 +1215,43 @@
       const fltFy = document.getElementById('fltFy');
       const prevFy = fltFy.value;
       const fySet = new Set([getFiscalYear(getTodayYMD())]);
-      allRecords.forEach(r => fySet.add(Number(r.fiscalYear) || getFiscalYear(r.date)));
-      const fyList = Array.from(fySet).sort((a, b) => b - a);
+      allRecords.forEach(function (r) {
+        fySet.add(Number(r.fiscalYear) || getFiscalYear(r.date));
+      });
+      const fyList = Array.from(fySet).sort(function (a, b) { return b - a; });
 
       fltFy.innerHTML = '<option value="ALL">ทุกปีงบประมาณ</option>' +
-        fyList.map(fy => `<option value="${fy}">FY ${fy} (พ.ค. ${fy} – เม.ย. ${fy + 1})</option>`).join('');
+        fyList.map(function (fy) {
+          return '<option value="' + fy + '">FY ' + fy + ' (พ.ค. ' + fy + ' – เม.ย. ' + (fy + 1) + ')</option>';
+        }).join('');
 
-      if (prevFy && Array.from(fltFy.options).some(o => o.value === prevFy)) {
+      if (prevFy && Array.from(fltFy.options).some(function (o) { return o.value === prevFy; })) {
         fltFy.value = prevFy;
       } else {
         fltFy.value = String(fyList[0]);
       }
 
-      // Chlorine statuses
       const fltCl = document.getElementById('fltClStatus');
       const prevCl = fltCl.value;
-      const clSet = new Set(allRecords.map(r => r.clStatus).filter(Boolean));
+      const clSet = new Set(allRecords.map(function (r) { return r.clStatus; }).filter(Boolean));
       fltCl.innerHTML = '<option value="ALL">ทั้งหมด</option>' +
-        Array.from(clSet).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      if (prevCl && Array.from(fltCl.options).some(o => o.value === prevCl)) fltCl.value = prevCl;
+        Array.from(clSet).map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+      if (prevCl && Array.from(fltCl.options).some(function (o) { return o.value === prevCl; })) {
+        fltCl.value = prevCl;
+      }
 
-      // Inspectors
       const fltIns = document.getElementById('fltInspector');
       const prevIns = fltIns.value;
-      const insSet = new Set(allRecords.map(r => r.inspector).filter(Boolean));
+      const insSet = new Set(allRecords.map(function (r) { return r.inspector; }).filter(Boolean));
       fltIns.innerHTML = '<option value="ALL">ผู้ตรวจทุกคน</option>' +
-        Array.from(insSet).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-      if (prevIns && Array.from(fltIns.options).some(o => o.value === prevIns)) fltIns.value = prevIns;
+        Array.from(insSet).map(function (n) {
+          return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+        }).join('');
+      if (prevIns && Array.from(fltIns.options).some(function (o) { return o.value === prevIns; })) {
+        fltIns.value = prevIns;
+      }
     }
 
     function applyFiltersAndRender() {
@@ -1262,7 +1261,7 @@
       const clVal = document.getElementById('fltClStatus').value;
       const insVal = document.getElementById('fltInspector').value;
 
-      filteredRecords = allRecords.filter(r => {
+      filteredRecords = allRecords.filter(function (r) {
         const fy = String(r.fiscalYear || getFiscalYear(r.date));
         const p = parseYMD(r.date);
         if (fyVal !== 'ALL' && fy !== fyVal) return false;
@@ -1279,46 +1278,50 @@
     }
 
     function avg(arr) {
-      const nums = arr.filter(v => v !== '' && v !== null && !isNaN(Number(v))).map(Number);
+      const nums = arr
+        .filter(function (v) { return v !== '' && v !== null && !isNaN(Number(v)); })
+        .map(Number);
       if (!nums.length) return null;
-      return nums.reduce((a, b) => a + b, 0) / nums.length;
+      return nums.reduce(function (a, b) { return a + b; }, 0) / nums.length;
     }
 
     function renderKPIs(data) {
       const total = data.length;
-      const failCount = data.filter(r => r.status === 'เกินมาตรฐาน').length;
-      const warnCount = data.filter(r => r.status === 'เฝ้าระวัง').length;
-      const clIssues = data.filter(r => r.clStatus && r.clStatus !== 'ปกติ').length;
+      const failCount = data.filter(function (r) { return r.status === 'เกินมาตรฐาน'; }).length;
+      const warnCount = data.filter(function (r) { return r.status === 'เฝ้าระวัง'; }).length;
+      const clIssues = data.filter(function (r) { return r.clStatus && r.clStatus !== 'ปกติ'; }).length;
       const legalPassRate = total ? (((total - failCount) / total) * 100).toFixed(1) : '0.0';
 
-      const avgPh = avg(data.map(r => r.ph));
-      const avgTemp = avg(data.map(r => r.temp));
-      const avgDo = avg(data.map(r => r.doVal));
-      const avgSv = avg(data.map(r => r.sv30));
+      const avgPh = avg(data.map(function (r) { return r.ph; }));
+      const avgTemp = avg(data.map(function (r) { return r.temp; }));
+      const avgDo = avg(data.map(function (r) { return r.doVal; }));
+      const avgSv = avg(data.map(function (r) { return r.sv30; }));
 
       document.getElementById('kpiTotal').textContent = total.toLocaleString();
-      document.getElementById('kpiPassRate').textContent = `ผ่านเกณฑ์กฎหมาย ${legalPassRate}%`;
+      document.getElementById('kpiPassRate').textContent = 'ผ่านเกณฑ์กฎหมาย ' + legalPassRate + '%';
       document.getElementById('kpiPh').textContent = avgPh !== null ? avgPh.toFixed(2) : '-';
-      document.getElementById('kpiTemp').textContent = `อุณหภูมิเฉลี่ย ${avgTemp !== null ? avgTemp.toFixed(1) : '-'} °C`;
+      document.getElementById('kpiTemp').textContent = 'อุณหภูมิเฉลี่ย ' + (avgTemp !== null ? avgTemp.toFixed(1) : '-') + ' °C';
       document.getElementById('kpiDo').textContent = avgDo !== null ? avgDo.toFixed(2) : '-';
-      document.getElementById('kpiSv30').textContent = `SV-30 เฉลี่ย ${avgSv !== null ? Math.round(avgSv) : '-'} ml/l`;
+      document.getElementById('kpiSv30').textContent = 'SV-30 เฉลี่ย ' + (avgSv !== null ? Math.round(avgSv) : '-') + ' ml/l';
       document.getElementById('kpiAlerts').textContent = (failCount + warnCount).toLocaleString();
-      document.getElementById('kpiClIssues').textContent = `ระบบคลอรีนไม่ปกติ ${clIssues} วัน`;
+      document.getElementById('kpiClIssues').textContent = 'ระบบคลอรีนไม่ปกติ ' + clIssues + ' วัน';
     }
 
     function renderTrendChart(data) {
       const ctx = document.getElementById('trendChart').getContext('2d');
-      const sorted = [...data].sort((a, b) => (a.date > b.date ? 1 : -1));
-      const labels = sorted.map(r => formatThaiDate(r.date));
+      const sorted = data.slice().sort(function (a, b) { return a.date > b.date ? 1 : -1; });
+      const labels = sorted.map(function (r) { return formatThaiDate(r.date); });
 
       const metaMap = {
-        ph: { label: 'ค่า pH', color: '#0ea5e9', minStd: 5, maxStd: 9, unit: '' },
-        doVal: { label: 'ค่า DO (ppm)', color: '#8b5cf6', minStd: 2, maxStd: null, unit: ' ppm' },
-        sv30: { label: 'ค่า SV-30 (ml/l)', color: '#f59e0b', minStd: 150, maxStd: 300, unit: ' ml/l' },
-        temp: { label: 'อุณหภูมิ (°C)', color: '#10b981', minStd: null, maxStd: 45, unit: ' °C' }
+        ph: { label: 'ค่า pH', color: '#0ea5e9', minStd: 5, maxStd: 9 },
+        doVal: { label: 'ค่า DO (ppm)', color: '#8b5cf6', minStd: 2, maxStd: null },
+        sv30: { label: 'ค่า SV-30 (ml/l)', color: '#f59e0b', minStd: 150, maxStd: 300 },
+        temp: { label: 'อุณหภูมิ (°C)', color: '#10b981', minStd: null, maxStd: 45 }
       };
       const cfg = metaMap[activeChartParam];
-      const series = sorted.map(r => (r[activeChartParam] === '' || r[activeChartParam] === null) ? null : Number(r[activeChartParam]));
+      const series = sorted.map(function (r) {
+        return (r[activeChartParam] === '' || r[activeChartParam] === null) ? null : Number(r[activeChartParam]);
+      });
 
       const datasets = [{
         label: cfg.label,
@@ -1335,8 +1338,8 @@
 
       if (cfg.minStd !== null && labels.length > 0) {
         datasets.push({
-          label: `เกณฑ์ต่ำสุด (${cfg.minStd})`,
-          data: labels.map(() => cfg.minStd),
+          label: 'เกณฑ์ต่ำสุด (' + cfg.minStd + ')',
+          data: labels.map(function () { return cfg.minStd; }),
           borderColor: '#ef4444',
           borderWidth: 1.5,
           borderDash: [6, 4],
@@ -1346,8 +1349,8 @@
       }
       if (cfg.maxStd !== null && labels.length > 0) {
         datasets.push({
-          label: `เกณฑ์สูงสุด (${cfg.maxStd})`,
-          data: labels.map(() => cfg.maxStd),
+          label: 'เกณฑ์สูงสุด (' + cfg.maxStd + ')',
+          data: labels.map(function () { return cfg.maxStd; }),
           borderColor: '#f97316',
           borderWidth: 1.5,
           borderDash: [6, 4],
@@ -1359,7 +1362,7 @@
       if (trendChartObj) trendChartObj.destroy();
       trendChartObj = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets },
+        data: { labels: labels, datasets: datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -1369,7 +1372,10 @@
           },
           scales: {
             x: { ticks: { font: { family: 'Prompt', size: 10 }, maxRotation: 45 } },
-            y: { beginAtZero: activeChartParam === 'sv30' || activeChartParam === 'doVal', ticks: { font: { family: 'Prompt', size: 11 } } }
+            y: {
+              beginAtZero: activeChartParam === 'sv30' || activeChartParam === 'doVal',
+              ticks: { font: { family: 'Prompt', size: 11 } }
+            }
           }
         }
       });
@@ -1380,9 +1386,13 @@
       const okCounts = {};
       const warnCounts = {};
       const failCounts = {};
-      FISCAL_MONTH_ORDER.forEach(m => { okCounts[m] = 0; warnCounts[m] = 0; failCounts[m] = 0; });
+      FISCAL_MONTH_ORDER.forEach(function (m) {
+        okCounts[m] = 0;
+        warnCounts[m] = 0;
+        failCounts[m] = 0;
+      });
 
-      data.forEach(r => {
+      data.forEach(function (r) {
         const p = parseYMD(r.date);
         if (!p) return;
         if (r.status === 'เกินมาตรฐาน') failCounts[p.m]++;
@@ -1390,10 +1400,10 @@
         else okCounts[p.m]++;
       });
 
-      const labels = FISCAL_MONTH_ORDER.map(m => {
+      const labels = FISCAL_MONTH_ORDER.map(function (m) {
         if (fyVal !== 'ALL') {
           const yr = m >= 5 ? Number(fyVal) : Number(fyVal) + 1;
-          return `${THAI_MONTH_SHORT[m]} ${String(yr).slice(-2)}`;
+          return THAI_MONTH_SHORT[m] + ' ' + String(yr).slice(-2);
         }
         return THAI_MONTH_SHORT[m];
       });
@@ -1402,11 +1412,11 @@
       monthlyChartObj = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels,
+          labels: labels,
           datasets: [
-            { label: 'ปกติ', data: FISCAL_MONTH_ORDER.map(m => okCounts[m]), backgroundColor: '#10b981', borderRadius: 4 },
-            { label: 'เฝ้าระวัง', data: FISCAL_MONTH_ORDER.map(m => warnCounts[m]), backgroundColor: '#f59e0b', borderRadius: 4 },
-            { label: 'เกินมาตรฐาน', data: FISCAL_MONTH_ORDER.map(m => failCounts[m]), backgroundColor: '#ef4444', borderRadius: 4 }
+            { label: 'ปกติ', data: FISCAL_MONTH_ORDER.map(function (m) { return okCounts[m]; }), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'เฝ้าระวัง', data: FISCAL_MONTH_ORDER.map(function (m) { return warnCounts[m]; }), backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'เกินมาตรฐาน', data: FISCAL_MONTH_ORDER.map(function (m) { return failCounts[m]; }), backgroundColor: '#ef4444', borderRadius: 4 }
           ]
         },
         options: {
@@ -1426,102 +1436,80 @@
     // =====================================================================
     function renderHistoryList() {
       const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
-      const baseList = filteredRecords.length || document.getElementById('fltFy').value !== 'ALL' ? filteredRecords : allRecords;
-      const list = q ? baseList.filter(r =>
-        (r.date || '').toLowerCase().includes(q) ||
-        formatThaiDate(r.date).toLowerCase().includes(q) ||
-        (r.inspector || '').toLowerCase().includes(q) ||
-        (r.clStatus || '').toLowerCase().includes(q) ||
-        (r.remarks || '').toLowerCase().includes(q)
-      ) : baseList;
+      const baseList = (filteredRecords.length || document.getElementById('fltFy').value !== 'ALL') ? filteredRecords : allRecords;
+      const list = q ? baseList.filter(function (r) {
+        return (r.date || '').toLowerCase().indexOf(q) !== -1 ||
+          formatThaiDate(r.date).toLowerCase().indexOf(q) !== -1 ||
+          (r.inspector || '').toLowerCase().indexOf(q) !== -1 ||
+          (r.clStatus || '').toLowerCase().indexOf(q) !== -1 ||
+          (r.remarks || '').toLowerCase().indexOf(q) !== -1;
+      }) : baseList;
 
       document.getElementById('histCount').textContent = list.length;
       const container = document.getElementById('historyContainer');
 
       if (!list.length) {
-        container.innerHTML = `
-          <div class="text-center py-5 text-muted">
-            <i class="fa-solid fa-folder-open fs-1 mb-2 opacity-50"></i>
-            <div>ไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>
-          </div>`;
+        container.innerHTML =
+          '<div class="text-center py-5 text-muted">' +
+            '<i class="fa-solid fa-folder-open fs-1 mb-2 opacity-50"></i>' +
+            '<div>ไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>' +
+          '</div>';
         return;
       }
 
-      container.innerHTML = list.map(r => `
-        <div class="record-item" data-id="${escapeHtml(r.id)}">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <div>
-              <span class="fw-semibold text-dark">${escapeHtml(formatThaiDate(r.date))}</span>
-              <span class="badge bg-light text-secondary border ms-1">FY ${escapeHtml(r.fiscalYear)}</span>
-            </div>
-            ${getStatusBadgeHtml(r.status)}
-          </div>
-
-          <div class="row g-2 mb-2">
-            <div class="col-3">
-              <div class="metric-mini">
-                <div class="m-lbl">pH</div>
-                <div class="m-num">${r.ph !== '' ? escapeHtml(r.ph) : '-'}</div>
-              </div>
-            </div>
-            <div class="col-3">
-              <div class="metric-mini">
-                <div class="m-lbl">Temp</div>
-                <div class="m-num">${r.temp !== '' ? escapeHtml(r.temp) + '°' : '-'}</div>
-              </div>
-            </div>
-            <div class="col-3">
-              <div class="metric-mini">
-                <div class="m-lbl">DO</div>
-                <div class="m-num">${r.doVal !== '' ? escapeHtml(r.doVal) : '-'}</div>
-              </div>
-            </div>
-            <div class="col-3">
-              <div class="metric-mini">
-                <div class="m-lbl">SV-30</div>
-                <div class="m-num">${r.sv30 !== '' ? escapeHtml(r.sv30) : '-'}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-between align-items-center small text-secondary">
-            <span class="text-truncate me-2">
-              <i class="fa-solid fa-droplet text-info me-1"></i>${escapeHtml(r.clStatus)}${r.resCl2 !== '' ? ` (${escapeHtml(r.resCl2)} ppm)` : ''}
-            </span>
-            <span class="text-nowrap"><i class="fa-solid fa-user-check me-1"></i>${escapeHtml(r.inspector || '-')}</span>
-          </div>
-        </div>
-      `).join('');
+      container.innerHTML = list.map(function (r) {
+        const clExtra = r.resCl2 !== '' ? (' (' + escapeHtml(r.resCl2) + ' ppm)') : '';
+        return (
+          '<div class="record-item" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="d-flex justify-content-between align-items-center mb-2">' +
+              '<div>' +
+                '<span class="fw-semibold text-dark">' + escapeHtml(formatThaiDate(r.date)) + '</span>' +
+                '<span class="badge bg-light text-secondary border ms-1">FY ' + escapeHtml(r.fiscalYear) + '</span>' +
+              '</div>' +
+              getStatusBadgeHtml(r.status) +
+            '</div>' +
+            '<div class="row g-2 mb-2">' +
+              '<div class="col-3"><div class="metric-mini"><div class="m-lbl">pH</div><div class="m-num">' + (r.ph !== '' ? escapeHtml(r.ph) : '-') + '</div></div></div>' +
+              '<div class="col-3"><div class="metric-mini"><div class="m-lbl">Temp</div><div class="m-num">' + (r.temp !== '' ? escapeHtml(r.temp) + '°' : '-') + '</div></div></div>' +
+              '<div class="col-3"><div class="metric-mini"><div class="m-lbl">DO</div><div class="m-num">' + (r.doVal !== '' ? escapeHtml(r.doVal) : '-') + '</div></div></div>' +
+              '<div class="col-3"><div class="metric-mini"><div class="m-lbl">SV-30</div><div class="m-num">' + (r.sv30 !== '' ? escapeHtml(r.sv30) : '-') + '</div></div></div>' +
+            '</div>' +
+            '<div class="d-flex justify-content-between align-items-center small text-secondary">' +
+              '<span class="text-truncate me-2"><i class="fa-solid fa-droplet text-info me-1"></i>' + escapeHtml(r.clStatus) + clExtra + '</span>' +
+              '<span class="text-nowrap"><i class="fa-solid fa-user-check me-1"></i>' + escapeHtml(r.inspector || '-') + '</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
     }
 
     async function openRecordDetail(id) {
-      const rec = allRecords.find(r => r.id === id);
+      const rec = allRecords.find(function (r) { return r.id === id; });
       if (!rec) return;
 
+      const detailHtml =
+        '<div class="text-start small">' +
+          '<div class="d-flex justify-content-between align-items-center mb-3">' +
+            '<span class="badge bg-primary-subtle text-primary">ปีงบประมาณ FY ' + escapeHtml(rec.fiscalYear) + '</span>' +
+            getStatusBadgeHtml(rec.status) +
+          '</div>' +
+          '<table class="table table-sm table-bordered mb-2"><tbody>' +
+            '<tr><th class="bg-light" style="width:45%">สถานะคลอรีน</th><td>' + escapeHtml(rec.clStatus) + '</td></tr>' +
+            '<tr><th class="bg-light">Res. CL2 (<1 ppm)</th><td>' + (rec.resCl2 !== '' ? escapeHtml(rec.resCl2) + ' ppm' : '-') + '</td></tr>' +
+            '<tr><th class="bg-light">ค่า pH (5–9)</th><td>' + (rec.ph !== '' ? escapeHtml(rec.ph) : '-') + '</td></tr>' +
+            '<tr><th class="bg-light">อุณหภูมิ (<45 °C)</th><td>' + (rec.temp !== '' ? escapeHtml(rec.temp) + ' °C' : '-') + '</td></tr>' +
+            '<tr><th class="bg-light">ค่า DO (≥2 ppm)</th><td>' + (rec.doVal !== '' ? escapeHtml(rec.doVal) + ' ppm' : '-') + '</td></tr>' +
+            '<tr><th class="bg-light">SV-30 (150–300)</th><td>' + (rec.sv30 !== '' ? escapeHtml(rec.sv30) + ' ml/l' : '-') + '</td></tr>' +
+            '<tr><th class="bg-light">Hour Meter (1/2/3)</th><td>' + escapeHtml(rec.hm1 || '-') + ' / ' + escapeHtml(rec.hm2 || '-') + ' / ' + escapeHtml(rec.hm3 || '-') + '</td></tr>' +
+            '<tr><th class="bg-light">ผู้ตรวจเช็ค</th><td>' + escapeHtml(rec.inspector || '-') + '</td></tr>' +
+            '<tr><th class="bg-light">หมายเหตุ</th><td>' + escapeHtml(rec.remarks || '-') + '</td></tr>' +
+          '</tbody></table>' +
+          '<div class="text-muted text-end" style="font-size:0.72rem;">บันทึกเมื่อ: ' + escapeHtml(rec.updatedAt || '-') + '</div>' +
+        '</div>';
+
       const res = await Swal.fire({
-        title: `รายละเอียดวันที่ ${formatThaiDate(rec.date)}`,
-        html: `
-          <div class="text-start small">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <span class="badge bg-primary-subtle text-primary">ปีงบประมาณ FY ${escapeHtml(rec.fiscalYear)}</span>
-              ${getStatusBadgeHtml(rec.status)}
-            </div>
-            <table class="table table-sm table-bordered mb-2">
-              <tbody>
-                <tr><th class="bg-light" style="width:45%">สถานะคลอรีน</th><td>${escapeHtml(rec.clStatus)}</td></tr>
-                <tr><th class="bg-light">Res. CL2 (<1 ppm)</th><td>${rec.resCl2 !== '' ? escapeHtml(rec.resCl2) + ' ppm' : '-'}</td></tr>
-                <tr><th class="bg-light">ค่า pH (5–9)</th><td>${rec.ph !== '' ? escapeHtml(rec.ph) : '-'}</td></tr>
-                <tr><th class="bg-light">อุณหภูมิ (<45 °C)</th><td>${rec.temp !== '' ? escapeHtml(rec.temp) + ' °C' : '-'}</td></tr>
-                <tr><th class="bg-light">ค่า DO (≥2 ppm)</th><td>${rec.doVal !== '' ? escapeHtml(rec.doVal) + ' ppm' : '-'}</td></tr>
-                <tr><th class="bg-light">SV-30 (150–300)</th><td>${rec.sv30 !== '' ? escapeHtml(rec.sv30) + ' ml/l' : '-'}</td></tr>
-                <tr><th class="bg-light">Hour Meter (1/2/3)</th><td>${rec.hm1 || '-'} / ${rec.hm2 || '-'} / ${rec.hm3 || '-'}</td></tr>
-                <tr><th class="bg-light">ผู้ตรวจเช็ค</th><td>${escapeHtml(rec.inspector || '-')}</td></tr>
-                <tr><th class="bg-light">หมายเหตุ</th><td>${escapeHtml(rec.remarks || '-')}</td></tr>
-              </tbody>
-            </table>
-            <div class="text-muted text-end" style="font-size:0.72rem;">บันทึกเมื่อ: ${escapeHtml(rec.updatedAt || '-')}</div>
-          </div>
-        `,
+        title: 'รายละเอียดวันที่ ' + formatThaiDate(rec.date),
+        html: detailHtml,
         showDenyButton: true,
         showCancelButton: true,
         confirmButtonText: '<i class="fa-solid fa-pen me-1"></i> แก้ไข',
@@ -1566,7 +1554,7 @@
       const ok = await Swal.fire({
         icon: 'warning',
         title: 'ยืนยันการลบข้อมูล?',
-        text: `ต้องการลบข้อมูลวันที่ ${formatThaiDate(rec.date)} ใช่หรือไม่?`,
+        text: 'ต้องการลบข้อมูลวันที่ ' + formatThaiDate(rec.date) + ' ใช่หรือไม่?',
         showCancelButton: true,
         confirmButtonText: 'ลบข้อมูล',
         cancelButtonText: 'ยกเลิก',
@@ -1575,14 +1563,18 @@
       if (!ok.isConfirmed) return;
 
       if (isDemoMode) {
-        allRecords = allRecords.filter(r => r.id !== rec.id);
+        allRecords = allRecords.filter(function (r) { return r.id !== rec.id; });
         saveToLocalCache(allRecords);
         onDataUpdated();
         Swal.fire({ icon: 'success', title: 'ลบข้อมูลแล้ว', timer: 1200, showConfirmButton: false });
         return;
       }
 
-      Swal.fire({ title: 'กำลังลบข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({
+        title: 'กำลังลบข้อมูล...',
+        allowOutsideClick: false,
+        didOpen: function () { Swal.showLoading(); }
+      });
       try {
         const res = await fetch(GAS_URL, {
           method: 'POST',
@@ -1592,7 +1584,7 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.message || 'ลบไม่สำเร็จ');
 
-        allRecords = allRecords.filter(r => r.id !== rec.id);
+        allRecords = allRecords.filter(function (r) { return r.id !== rec.id; });
         saveToLocalCache(allRecords);
         onDataUpdated();
         Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อย', timer: 1400, showConfirmButton: false });
@@ -1609,78 +1601,77 @@
         Swal.fire('ไม่มีข้อมูลสำหรับส่งออก', 'กรุณาปรับตัวกรองให้มีรายการข้อมูลก่อน', 'info');
         return;
       }
-      const rows = filteredRecords.map(r => ({
-        'วันที่ตรวจ': r.date,
-        'ปีงบประมาณ (ค.ศ.)': 'FY ' + r.fiscalYear,
-        'สถานะคลอรีน': r.clStatus,
-        'Res. CL2 (ppm)': r.resCl2,
-        'pH (5-9)': r.ph,
-        'อุณหภูมิ (°C)': r.temp,
-        'DO (ppm)': r.doVal,
-        'SV-30 (ml/l)': r.sv30,
-        'Hour Meter No.1': r.hm1,
-        'Hour Meter No.2': r.hm2,
-        'Hour Meter No.3': r.hm3,
-        'สถานะภาพรวม': r.status,
-        'ผู้ทำการตรวจเช็ค': r.inspector,
-        'หมายเหตุ': r.remarks
-      }));
+      const rows = filteredRecords.map(function (r) {
+        return {
+          'วันที่ตรวจ': r.date,
+          'ปีงบประมาณ (ค.ศ.)': 'FY ' + r.fiscalYear,
+          'สถานะคลอรีน': r.clStatus,
+          'Res. CL2 (ppm)': r.resCl2,
+          'pH (5-9)': r.ph,
+          'อุณหภูมิ (°C)': r.temp,
+          'DO (ppm)': r.doVal,
+          'SV-30 (ml/l)': r.sv30,
+          'Hour Meter No.1': r.hm1,
+          'Hour Meter No.2': r.hm2,
+          'Hour Meter No.3': r.hm3,
+          'สถานะภาพรวม': r.status,
+          'ผู้ทำการตรวจเช็ค': r.inspector,
+          'หมายเหตุ': r.remarks
+        };
+      });
 
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Wastewater_Log');
       const fy = document.getElementById('fltFy').value;
-      XLSX.writeFile(wb, `Wastewater_Report_FY_${fy}_${getTodayYMD()}.xlsx`);
+      XLSX.writeFile(wb, 'Wastewater_Report_FY_' + fy + '_' + getTodayYMD() + '.xlsx');
     }
 
     // =====================================================================
     // INIT EVENT LISTENERS
     // =====================================================================
-    document.addEventListener('DOMContentLoaded', () => {
-      // Initial form setup
+    document.addEventListener('DOMContentLoaded', function () {
       resetFormToNew();
 
-      // Instant load from cache first (0ms wait)
       const cached = loadFromLocalCache();
       if (cached && cached.length) {
         allRecords = cached;
         onDataUpdated();
       }
-      // Then sync live data from Google Sheets in background
       fetchRecords(false);
 
-      // Navigation clicks
-      document.querySelectorAll('[data-view]').forEach(btn => {
-        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      document.querySelectorAll('[data-view]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchView(btn.dataset.view);
+        });
       });
 
-      // Sync button
-      document.getElementById('btnSync').addEventListener('click', () => fetchRecords(true));
-
-      // Chlorine chips
-      document.querySelectorAll('#clStatusChips .chip-btn').forEach(btn => {
-        btn.addEventListener('click', () => selectClChip(btn.dataset.val));
+      document.getElementById('btnSync').addEventListener('click', function () {
+        fetchRecords(true);
       });
 
-      // Live input listeners
+      document.querySelectorAll('#clStatusChips .chip-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectClChip(btn.dataset.val);
+        });
+      });
+
       document.getElementById('inpDate').addEventListener('change', updateFyPreview);
-      ['inpResCl2', 'inpPh', 'inpTemp', 'inpDo', 'inpSv30'].forEach(id => {
+      ['inpResCl2', 'inpPh', 'inpTemp', 'inpDo', 'inpSv30'].forEach(function (id) {
         document.getElementById(id).addEventListener('input', updateLiveBadges);
       });
 
-      // Form submit & cancel edit
       document.getElementById('wwForm').addEventListener('submit', handleFormSubmit);
       document.getElementById('btnCancelEdit').addEventListener('click', resetFormToNew);
 
-      // Dashboard filters
-      ['fltFy', 'fltMonth', 'fltStatus', 'fltClStatus', 'fltInspector'].forEach(id => {
-        document.getElementById(id).addEventListener('change', () => {
+      ['fltFy', 'fltMonth', 'fltStatus', 'fltClStatus', 'fltInspector'].forEach(function (id) {
+        document.getElementById(id).addEventListener('change', function () {
           applyFiltersAndRender();
           renderHistoryList();
         });
       });
 
-      document.getElementById('btnResetFilter').addEventListener('click', () => {
+      document.getElementById('btnResetFilter').addEventListener('click', function () {
         document.getElementById('fltMonth').value = 'ALL';
         document.getElementById('fltStatus').value = 'ALL';
         document.getElementById('fltClStatus').value = 'ALL';
@@ -1691,11 +1682,10 @@
 
       document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
 
-      // Chart parameter switcher
-      document.querySelectorAll('#chartParamGroup button').forEach(btn => {
-        btn.addEventListener('click', () => {
+      document.querySelectorAll('#chartParamGroup button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
           activeChartParam = btn.dataset.param;
-          document.querySelectorAll('#chartParamGroup button').forEach(b => {
+          document.querySelectorAll('#chartParamGroup button').forEach(function (b) {
             const active = b === btn;
             b.classList.toggle('btn-primary', active);
             b.classList.toggle('btn-outline-primary', !active);
@@ -1705,9 +1695,8 @@
         });
       });
 
-      // History search & delegation click
       document.getElementById('histSearch').addEventListener('input', renderHistoryList);
-      document.getElementById('historyContainer').addEventListener('click', (e) => {
+      document.getElementById('historyContainer').addEventListener('click', function (e) {
         const item = e.target.closest('.record-item');
         if (item && item.dataset.id) {
           openRecordDetail(item.dataset.id);
