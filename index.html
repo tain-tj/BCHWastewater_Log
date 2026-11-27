@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ระบบบันทึกคุณภาพน้ำเสียประจำวัน | Wastewater Log</title>
+
+  <!-- Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <!-- SweetAlert2 -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --navy: #0f172a;
+      --surface: #ffffff;
+      --bg: #f1f5f9;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg);
+      color: #1e293b;
+      padding-bottom: 88px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Top App Header */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);
+      color: #fff;
+      padding: 16px 16px 22px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(3, 105, 161, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: 0.2s;
+    }
+    .sync-pill:active { transform: scale(0.96); }
+
+    /* Desktop Tabs inside Header */
+    .desktop-nav { display: none; }
+    @media (min-width: 768px) {
+      body { padding-bottom: 32px; }
+      .bottom-nav { display: none !important; }
+      .desktop-nav { display: flex; gap: 8px; }
+    }
+
+    .desktop-nav .nav-pill-btn {
+      border: 0;
+      background: rgba(255,255,255,0.12);
+      color: #e0f2fe;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .desktop-nav .nav-pill-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1120px;
+      margin: -10px auto 0;
+      padding: 0 14px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Cards */
+    .modern-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title i {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    /* Form Controls */
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #475569;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .std-hint {
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .form-control, .form-select {
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      background-color: #fff;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+    }
+
+    .input-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    /* Status Chip Selector */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn.active {
+      background: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(14, 165, 233, 0.28);
+    }
+    .chip-btn.chip-warn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+    }
+    .chip-btn.chip-danger.active {
+      background: #ef4444;
+      border-color: #ef4444;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.28);
+    }
+
+    /* Submit CTA */
+    .btn-submit {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(3, 105, 161, 0.28);
+      transition: 0.2s;
+    }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    }
+
+    .kpi-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .kpi-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--navy);
+    }
+    .kpi-label {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 0.7rem;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Status Badges */
+    .st-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .st-ok { background: #dcfce7; color: #15803d; }
+    .st-warn { background: #fef3c7; color: #b45309; }
+    .st-fail { background: #fee2e2; color: #b91c1c; }
+
+    /* Chart Container */
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+    @media (min-width: 768px) {
+      .chart-box { height: 320px; }
+    }
+
+    /* Mobile Record Cards */
+    .record-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .record-item:hover {
+      border-color: #7dd3fc;
+      background: #f8fafc;
+    }
+    .metric-mini {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+    .metric-mini .m-lbl { font-size: 0.65rem; color: #64748b; }
+    .metric-mini .m-num { font-size: 0.88rem; font-weight: 600; color: #0f172a; }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 999;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .bnav-item {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 0;
+      transition: 0.18s;
+    }
+    .bnav-item i { font-size: 1.2rem; }
+    .bnav-item.active {
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .demo-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .spin { animation: fa-spin 1s linear infinite; }
+    .table-sm th, .table-sm td { font-size: 0.82rem; vertical-align: middle; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container-lg px-0 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-icon">
+          <i class="fa-solid fa-water"></i>
+        </div>
+        <div>
+          <h1 class="mb-0 fw-bold" style="font-size: 1.05rem; letter-spacing: -0.2px;">
+            ระบบบำบัดน้ำเสียประจำวัน
+          </h1>
+          <div style="font-size: 0.73rem; color: #bae6fd;">
+            ฝ่ายบริหารงานทั่วไป • ผู้รับผิดชอบ: คุณไพบูลย์ เย็นรัมย์
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="desktop-nav">
+          <button class="nav-pill-btn active" data-view="formView">
+            <i class="fa-solid fa-pen-to-square me-1"></i> บันทึกประจำวัน
+          </button>
+          <button class="nav-pill-btn" data-view="dashboardView">
+            <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+          </button>
+          <button class="nav-pill-btn" data-view="historyView">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> ประวัติทั้งหมด
+          </button>
+        </div>
+
+        <button id="btnSync" class="sync-pill" title="รีเฟรชข้อมูลล่าสุด">
+          <i id="syncIcon" class="fa-solid fa-rotate"></i>
+          <span id="syncText">พร้อมใช้งาน</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Demo Mode Banner -->
+    <div id="demoBanner" class="demo-banner d-none">
+      <i class="fa-solid fa-flask fs-5 text-warning"></i>
+      <div>
+        <strong>โหมดทดสอบ (Demo Mode):</strong> แสดงข้อมูลตัวอย่างเดือน พ.ย. 2026 จากใบงานแนบ — เมื่อต้องการเชื่อมต่อ Google Sheets จริง ให้นำ URL จาก Google Apps Script มาใส่ในตัวแปร <code>GAS_URL</code>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: DAILY ENTRY FORM ==================== -->
+    <section id="formView" class="view-section active">
+      <form id="wwForm" novalidate>
+        <input type="hidden" id="editId" value="">
+
+        <!-- Edit Mode Alert -->
+        <div id="editModeBar" class="alert alert-warning py-2 px-3 rounded-4 d-none d-flex justify-content-between align-items-center mb-3">
+          <span class="small fw-medium"><i class="fa-solid fa-pen me-1"></i> กำลังแก้ไขข้อมูลวันที่ <strong id="editDateLabel"></strong></span>
+          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill py-0 px-2" id="btnCancelEdit">ยกเลิก</button>
+        </div>
+
+        <!-- 1. ข้อมูลทั่วไป -->
+        <div class="modern-card">
+          <div class="section-title">
+            <i class="fa-solid fa-calendar-day"></i> ข้อมูลการตรวจเช็คประจำวัน
+          </div>
+          <div class="row g-3">
+            <div class="col-6 col-md-4">
+              <label class="form-label" for="inpDate">
+                <span>วันที่ตรวจเช็ค <span class="text-danger">*</span></span>
+              </label>
+              <input type="date" id="inpDate" class="form-control" required>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label"><span>ปีงบประมาณ (พ.ค.-เม.ย.)</span></label>
+              <input type="text" id="inpFyPreview" class="form-control bg-light fw-semibold text-primary" readonly>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label" for="inpInspector">
+                <span>ผู้ทำการตรวจเช็ค <span class="text-danger">*</span></span>
+              </label>
+              <input type="text" id="inpInspector" class="form-control" placeholder="ระบุชื่อผู้ตรวจเช็ค" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. น้ำปล่อยทิ้ง (Discharge) -->
+        <div class="modern-card">
+          <div class="section-title">
+            <i class="fa-solid fa-faucet-drip"></i> ส่วนที่ 1: น้ำปล่อยทิ้ง (Discharge)
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label"><span>สถานะระบบเติมคลอรีน</span></label>
+            <div class="chip-group" id="clStatusChips">
+              <button type="button" class="chip-btn active" data-val="ปกติ">
+                <i class="fa-solid fa-circle-check"></i> ปกติ (เติมคลอรีน)
+              </button>
+              <button type="button" class="chip-btn chip-warn" data-val="ไม่มีการเติมคลอรีนน้ำทิ้ง">
+                <i class="fa-solid fa-ban"></i> ไม่ได้เติมคลอรีน
+              </button>
+              <button type="button" class="chip-btn chip-danger" data-val="ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว">
+                <i class="fa-solid fa-triangle-exclamation"></i> ปั๊มคลอรีนเสีย
+              </button>
+              <button type="button" class="chip-btn chip-warn" data-val="อื่นๆ">
+                <i class="fa-solid fa-ellipsis"></i> อื่นๆ
+              </button>
+            </div>
+            <input type="hidden" id="inpClStatus" value="ปกติ">
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="inpResCl2">
+                <span>ค่าคลอรีนคงเหลือ (Res. CL<sub>2</sub>)</span>
+                <span id="badgeCl2" class="std-hint">เกณฑ์ < 1 ppm</span>
+              </label>
+              <div class="input-group">
+                <input type="number" step="0.01" min="0" inputmode="decimal" id="inpResCl2" class="form-control" placeholder="เช่น 0.25 (เว้นว่างได้หากไม่เติม)">
+                <span class="input-group-text bg-light text-secondary rounded-end-3">ppm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. บ่อเติมอากาศ (Aeration Tank) -->
+        <div class="modern-card">
+          <div class="section-title">
+            <i class="fa-solid fa-flask-vial"></i> ส่วนที่ 2: บ่อเติมอากาศ (Aeration Tank)
+          </div>
+          <div class="row g-3">
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="inpPh">
+                <span>กรด-ด่าง (pH) <span class="text-danger">*</span></span>
+                <span id="badgePh" class="std-hint">5 – 9</span>
+              </label>
+              <input type="number" step="0.01" min="0" max="14" inputmode="decimal" id="inpPh" class="form-control" placeholder="เช่น 7.20" required>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="inpTemp">
+                <span>อุณหภูมิ (°C) <span class="text-danger">*</span></span>
+                <span id="badgeTemp" class="std-hint">< 45 °C</span>
+              </label>
+              <input type="number" step="0.1" min="0" max="100" inputmode="decimal" id="inpTemp" class="form-control" placeholder="เช่น 29.8" required>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="inpDo">
+                <span>ค่า DO (ppm) <span class="text-danger">*</span></span>
+                <span id="badgeDo" class="std-hint">≥ 2 ppm</span>
+              </label>
+              <input type="number" step="0.1" min="0" inputmode="decimal" id="inpDo" class="form-control" placeholder="เช่น 4.5" required>
+            </div>
+
+            <div class="col-6 col-md-3">
+              <label class="form-label" for="inpSv30">
+                <span>SV-30 (ml/l)</span>
+                <span id="badgeSv30" class="std-hint">150–300</span>
+              </label>
+              <input type="number" step="1" min="0" max="1000" inputmode="numeric" id="inpSv30" class="form-control" placeholder="เว้นว่างหากไม่วัด">
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. เวลาทำงานมอเตอร์เป่าลม (Collapsible Optional) -->
+        <div class="modern-card">
+          <div class="d-flex justify-content-between align-items-center" style="cursor:pointer;" data-bs-toggle="collapse" data-bs-target="#hourMeterCollapse">
+            <div class="section-title mb-0">
+              <i class="fa-solid fa-gauge-high"></i> ส่วนที่ 3: Hour Meter มอเตอร์เป่าลม <span class="text-muted fw-normal small">(ไม่บังคับ)</span>
+            </div>
+            <i class="fa-solid fa-chevron-down text-secondary"></i>
+          </div>
+          <div class="collapse mt-3" id="hourMeterCollapse">
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label" for="inpHm1"><span>No. 1 (ชม.)</span></label>
+                <input type="number" step="0.1" min="0" inputmode="decimal" id="inpHm1" class="form-control" placeholder="-">
+              </div>
+              <div class="col-4">
+                <label class="form-label" for="inpHm2"><span>No. 2 (ชม.)</span></label>
+                <input type="number" step="0.1" min="0" inputmode="decimal" id="inpHm2" class="form-control" placeholder="-">
+              </div>
+              <div class="col-4">
+                <label class="form-label" for="inpHm3"><span>No. 3 (ชม.)</span></label>
+                <input type="number" step="0.1" min="0" inputmode="decimal" id="inpHm3" class="form-control" placeholder="-">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. หมายเหตุ -->
+        <div class="modern-card">
+          <div class="section-title">
+            <i class="fa-solid fa-comment-dots"></i> หมายเหตุ / ข้อมูลเพิ่มเติม
+          </div>
+          <textarea id="inpRemarks" rows="2" class="form-control" placeholder="เช่น แจ้งซ่อมอุปกรณ์, ลักษณะน้ำทิ้ง, สีของตะกอน..."></textarea>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn btn-submit w-100 mb-3">
+          <i class="fa-solid fa-floppy-disk me-2"></i> บันทึกผลการตรวจสอบ
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD ==================== -->
+    <section id="dashboardView" class="view-section">
+      <!-- Filter Card -->
+      <div class="modern-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-title mb-0">
+            <i class="fa-solid fa-filter"></i> ตัวกรองข้อมูล (ปีงบประมาณ พ.ค.–เม.ย.)
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" id="btnResetFilter" class="btn btn-sm btn-light border rounded-pill px-3">
+              <i class="fa-solid fa-rotate-left me-1"></i> ล้างตัวกรอง
+            </button>
+            <button type="button" id="btnExportExcel" class="btn btn-sm btn-success rounded-pill px-3">
+              <i class="fa-solid fa-file-excel me-1"></i> Excel
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-12 col-md-3">
+            <label class="form-label"><span>ปีงบประมาณ (ค.ศ.)</span></label>
+            <select id="fltFy" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label"><span>เดือน</span></label>
+            <select id="fltMonth" class="form-select form-select-sm">
+              <option value="ALL">ทุกเดือน</option>
+              <option value="5">พ.ค. (May)</option>
+              <option value="6">มิ.ย. (Jun)</option>
+              <option value="7">ก.ค. (Jul)</option>
+              <option value="8">ส.ค. (Aug)</option>
+              <option value="9">ก.ย. (Sep)</option>
+              <option value="10">ต.ค. (Oct)</option>
+              <option value="11">พ.ย. (Nov)</option>
+              <option value="12">ธ.ค. (Dec)</option>
+              <option value="1">ม.ค. (Jan)</option>
+              <option value="2">ก.พ. (Feb)</option>
+              <option value="3">มี.ค. (Mar)</option>
+              <option value="4">เม.ย. (Apr)</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label"><span>สถานะภาพรวม</span></label>
+            <select id="fltStatus" class="form-select form-select-sm">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="ปกติ">ปกติ (ผ่านเกณฑ์)</option>
+              <option value="เฝ้าระวัง">เฝ้าระวัง</option>
+              <option value="เกินมาตรฐาน">เกินมาตรฐาน</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label"><span>สถานะคลอรีน</span></label>
+            <select id="fltClStatus" class="form-select form-select-sm">
+              <option value="ALL">ทั้งหมด</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label"><span>ผู้ตรวจเช็ค / ค้นหา</span></label>
+            <div class="input-group input-group-sm">
+              <select id="fltInspector" class="form-select form-select-sm">
+                <option value="ALL">ผู้ตรวจทุกคน</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#e0f2fe; color:#0369a1;">
+            <i class="fa-solid fa-clipboard-check"></i>
+          </div>
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-label">จำนวนวันที่ตรวจเช็ค</div>
+          <div class="kpi-sub text-success" id="kpiPassRate">ผ่านเกณฑ์กฎหมาย 0%</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#dcfce7; color:#15803d;">
+            <i class="fa-solid fa-vial"></i>
+          </div>
+          <div class="kpi-val" id="kpiPh">-</div>
+          <div class="kpi-label">ค่าเฉลี่ย pH (5–9)</div>
+          <div class="kpi-sub text-secondary" id="kpiTemp">อุณหภูมิเฉลี่ย - °C</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#ede9fe; color:#6d28d9;">
+            <i class="fa-solid fa-wind"></i>
+          </div>
+          <div class="kpi-val" id="kpiDo">-</div>
+          <div class="kpi-label">ค่าเฉลี่ย DO (≥ 2 ppm)</div>
+          <div class="kpi-sub text-secondary" id="kpiSv30">SV-30 เฉลี่ย - ml/l</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:#fef3c7; color:#b45309;">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div class="kpi-val" id="kpiAlerts">0</div>
+          <div class="kpi-label">รายการเฝ้าระวัง / เกินเกณฑ์</div>
+          <div class="kpi-sub text-danger" id="kpiClIssues">ปัญหาคลอรีน 0 วัน</div>
+        </div>
+      </div>
+
+      <!-- Trend Chart -->
+      <div class="modern-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="section-title mb-0">
+            <i class="fa-solid fa-chart-area"></i> แนวโน้มคุณภาพน้ำบ่อเติมอากาศ
+          </div>
+          <div class="btn-group btn-group-sm" role="group" id="chartParamGroup">
+            <button type="button" class="btn btn-primary active" data-param="ph">pH</button>
+            <button type="button" class="btn btn-outline-primary" data-param="doVal">DO</button>
+            <button type="button" class="btn btn-outline-primary" data-param="sv30">SV-30</button>
+            <button type="button" class="btn btn-outline-primary" data-param="temp">อุณหภูมิ</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Monthly Summary Chart -->
+      <div class="modern-card">
+        <div class="section-title">
+          <i class="fa-solid fa-chart-column"></i> สรุปจำนวนวันตรวจเช็ครายเดือน (ปีงบประมาณ พ.ค.–เม.ย.)
+        </div>
+        <div class="chart-box" style="height: 240px;">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HISTORY LIST ==================== -->
+    <section id="historyView" class="view-section">
+      <div class="modern-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="section-title mb-0">
+            <i class="fa-solid fa-list-check"></i> รายการบันทึก (<span id="histCount">0</span> รายการ)
+          </div>
+          <input type="search" id="histSearch" class="form-control form-control-sm" style="max-width: 240px;" placeholder="ค้นหาวันที่, ผู้ตรวจ, หมายเหตุ...">
+        </div>
+
+        <div id="historyContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-item active" data-view="formView">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>บันทึกประจำวัน</span>
+    </button>
+    <button class="bnav-item" data-view="dashboardView">
+      <i class="fa-solid fa-chart-pie"></i>
+      <span>Dashboard</span>
+    </button>
+    <button class="bnav-item" data-view="historyView">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>ประวัติ (<span id="navCountBadge">0</span>)</span>
+    </button>
+  </nav>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script>
+    // =====================================================================
+    // CONFIGURATION: วาง URL ของ Google Apps Script Web App ที่นี่
+    // =====================================================================
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyWgqtbaumBtd9lOf9qZX0-x6bVfeFperJ_PM9QOXaLfpt79cSpRDU8t5RCQ8yPFdjQ/exec';
+    const STORAGE_CACHE_KEY = 'ww_records_cache_v1';
+    const STORAGE_INSPECTOR_KEY = 'ww_last_inspector';
+
+    const FISCAL_MONTH_ORDER = [5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3, 4];
+    const THAI_MONTH_SHORT = {
+      1: 'ม.ค.', 2: 'ก.พ.', 3: 'มี.ค.', 4: 'เม.ย.',
+      5: 'พ.ค.', 6: 'มิ.ย.', 7: 'ก.ค.', 8: 'ส.ค.',
+      9: 'ก.ย.', 10: 'ต.ค.', 11: 'พ.ย.', 12: 'ธ.ค.'
+    };
+
+    let allRecords = [];
+    let filteredRecords = [];
+    let activeChartParam = 'ph';
+    let trendChartObj = null;
+    let monthlyChartObj = null;
+    const isDemoMode = !GAS_URL || GAS_URL.indexOf('PASTE_YOUR_GAS') !== -1;
+
+    // =====================================================================
+    // UTILITIES
+    // =====================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
+    function parseYMD(ymd) {
+      const p = String(ymd || '').split('-');
+      if (p.length !== 3) return null;
+      return { y: Number(p[0]), m: Number(p[1]), d: Number(p[2]) };
+    }
+
+    function getFiscalYear(ymd) {
+      const p = parseYMD(ymd);
+      if (!p) {
+        const now = new Date();
+        return (now.getMonth() + 1) >= 5 ? now.getFullYear() : now.getFullYear() - 1;
+      }
+      return p.m >= 5 ? p.y : p.y - 1;
+    }
+
+    function getTodayYMD() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatThaiDate(ymd) {
+      const p = parseYMD(ymd);
+      if (!p) return ymd || '-';
+      return `${p.d} ${THAI_MONTH_SHORT[p.m]} ${p.y}`;
+    }
+
+    function evaluateStatusClient(rec) {
+      const cl = rec.resCl2 !== '' && rec.resCl2 !== null ? Number(rec.resCl2) : null;
+      const ph = rec.ph !== '' && rec.ph !== null ? Number(rec.ph) : null;
+      const temp = rec.temp !== '' && rec.temp !== null ? Number(rec.temp) : null;
+      const doVal = rec.doVal !== '' && rec.doVal !== null ? Number(rec.doVal) : null;
+      const sv30 = rec.sv30 !== '' && rec.sv30 !== null ? Number(rec.sv30) : null;
+
+      if (
+        (cl !== null && !isNaN(cl) && cl >= 1) ||
+        (ph !== null && !isNaN(ph) && (ph < 5 || ph > 9)) ||
+        (temp !== null && !isNaN(temp) && temp >= 45) ||
+        (doVal !== null && !isNaN(doVal) && doVal < 2)
+      ) {
+        return 'เกินมาตรฐาน';
+      }
+      const clIssue = rec.clStatus && rec.clStatus !== 'ปกติ';
+      const svIssue = sv30 !== null && !isNaN(sv30) && (sv30 < 150 || sv30 > 300);
+      if (clIssue || svIssue) return 'เฝ้าระวัง';
+      return 'ปกติ';
+    }
+
+    function getStatusBadgeHtml(status) {
+      if (status === 'เกินมาตรฐาน') {
+        return '<span class="st-badge st-fail"><i class="fa-solid fa-circle-xmark"></i> เกินมาตรฐาน</span>';
+      }
+      if (status === 'เฝ้าระวัง') {
+        return '<span class="st-badge st-warn"><i class="fa-solid fa-triangle-exclamation"></i> เฝ้าระวัง</span>';
+      }
+      return '<span class="st-badge st-ok"><i class="fa-solid fa-circle-check"></i> ปกติ</span>';
+    }
+
+    function getDemoData() {
+      const raw = [
+        ['2026-11-01', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 29.8, 13.4, 20],
+        ['2026-11-02', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 30.1, 12.6, 20],
+        ['2026-11-03', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 30.1, 12.3, 20],
+        ['2026-11-04', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 30.1, 11.8, 20],
+        ['2026-11-05', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.97, 29.9, 12.9, 40],
+        ['2026-11-06', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.96, 29.9, 12.8, 60],
+        ['2026-11-09', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 29.9, 13.2, 60],
+        ['2026-11-10', 'ไม่มีการเติมคลอรีนน้ำทิ้ง', '', 8.98, 30.1, 13.3, 60],
+        ['2026-11-16', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 8.98, 29.8, 14.2, 40],
+        ['2026-11-17', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 8.98, 29.8, 13.8, 40],
+        ['2026-11-18', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 8.98, 29.7, 14.9, 40],
+        ['2026-11-19', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.87, 29.6, 4.6, ''],
+        ['2026-11-20', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.70, 29.8, 4.1, ''],
+        ['2026-11-23', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 5.69, 29.9, 4.2, ''],
+        ['2026-11-24', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.78, 29.8, 4.6, ''],
+        ['2026-11-25', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.78, 29.9, 4.3, ''],
+        ['2026-11-26', 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว', '', 6.78, 29.9, 4.2, '']
+      ];
+      return raw.map((r, idx) => {
+        const rec = {
+          id: 'DEMO-' + (idx + 1),
+          date: r[0],
+          fiscalYear: getFiscalYear(r[0]),
+          clStatus: r[1],
+          resCl2: r[2],
+          ph: r[3],
+          temp: r[4],
+          doVal: r[5],
+          sv30: r[6],
+          hm1: '', hm2: '', hm3: '',
+          inspector: 'คุณไพบูลย์ เย็นรัมย์',
+          remarks: r[1] === 'ปั๊มดูดคลอรีนเสีย แจ้งช่างแล้ว' ? 'แจ้งซ่อมปั๊มดูดคลอรีนแล้ว' : '',
+          updatedAt: r[0] + ' 08:30:00'
+        };
+        rec.status = evaluateStatusClient(rec);
+        return rec;
+      }).sort((a, b) => (a.date < b.date ? 1 : -1));
+    }
+
+    // =====================================================================
+    // NAVIGATION & UI STATE
+    // =====================================================================
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      if (viewId === 'dashboardView') {
+        applyFiltersAndRender();
+      } else if (viewId === 'historyView') {
+        renderHistoryList();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setSyncState(state, text) {
+      const icon = document.getElementById('syncIcon');
+      const label = document.getElementById('syncText');
+      icon.classList.toggle('spin', state === 'loading');
+      label.textContent = text;
+    }
+
+    // =====================================================================
+    // DATA LAYER (SWR: LocalStorage Instant Load + Background GAS Fetch)
+    // =====================================================================
+    function loadFromLocalCache() {
+      try {
+        const cached = localStorage.getItem(STORAGE_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveToLocalCache(data) {
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    async function fetchRecords(forceToast = false) {
+      if (isDemoMode) {
+        document.getElementById('demoBanner').classList.remove('d-none');
+        const cached = loadFromLocalCache();
+        allRecords = cached && cached.length ? cached : getDemoData();
+        saveToLocalCache(allRecords);
+        setSyncState('ready', 'โหมดทดสอบ');
+        onDataUpdated();
+        return;
+      }
+
+      setSyncState('loading', 'กำลังซิงค์...');
+      try {
+        const res = await fetch(`${GAS_URL}?action=getData&_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.message || 'โหลดข้อมูลไม่สำเร็จ');
+
+        allRecords = Array.isArray(json.data) ? json.data : [];
+        saveToLocalCache(allRecords);
+        setSyncState('ready', 'อัปเดตล่าสุด');
+        onDataUpdated();
+
+        if (forceToast) {
+          Swal.fire({
+            toast: true, position: 'top-end', icon: 'success',
+            title: `ดึงข้อมูลล่าสุดแล้ว (${allRecords.length} รายการ)`,
+            showConfirmButton: false, timer: 1600
+          });
+        }
+      } catch (err) {
+        setSyncState('error', 'ออฟไลน์');
+        if (forceToast) {
+          Swal.fire('ไม่สามารถเชื่อมต่อได้', err.message, 'error');
+        }
+      }
+    }
+
+    function onDataUpdated() {
+      document.getElementById('navCountBadge').textContent = allRecords.length;
+      populateFilterDropdowns();
+      applyFiltersAndRender();
+      renderHistoryList();
+    }
+
+    // =====================================================================
+    // LIVE FORM VALIDATION & FORM HANDLING
+    // =====================================================================
+    function updateFyPreview() {
+      const ymd = document.getElementById('inpDate').value;
+      const fy = getFiscalYear(ymd);
+      document.getElementById('inpFyPreview').value = `FY ${fy} (พ.ค. ${fy} - เม.ย. ${fy + 1})`;
+    }
+
+    function updateLiveBadges() {
+      const setB = (id, text, cls) => {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = 'input-badge ' + cls;
+      };
+
+      const clVal = document.getElementById('inpResCl2').value;
+      if (clVal === '') {
+        setB('badgeCl2', 'เกณฑ์ < 1 ppm', 'bg-light text-secondary');
+      } else if (Number(clVal) < 1) {
+        setB('badgeCl2', 'ผ่านเกณฑ์', 'st-ok');
+      } else {
+        setB('badgeCl2', 'เกินเกณฑ์ (>=1)', 'st-fail');
+      }
+
+      const phVal = document.getElementById('inpPh').value;
+      if (phVal === '') {
+        setB('badgePh', 'เกณฑ์ 5–9', 'bg-light text-secondary');
+      } else if (Number(phVal) >= 5 && Number(phVal) <= 9) {
+        setB('badgePh', 'ผ่านเกณฑ์', 'st-ok');
+      } else {
+        setB('badgePh', 'เกินเกณฑ์', 'st-fail');
+      }
+
+      const tempVal = document.getElementById('inpTemp').value;
+      if (tempVal === '') {
+        setB('badgeTemp', 'เกณฑ์ < 45 °C', 'bg-light text-secondary');
+      } else if (Number(tempVal) < 45) {
+        setB('badgeTemp', 'ผ่านเกณฑ์', 'st-ok');
+      } else {
+        setB('badgeTemp', 'สูงเกินเกณฑ์', 'st-fail');
+      }
+
+      const doVal = document.getElementById('inpDo').value;
+      if (doVal === '') {
+        setB('badgeDo', 'เกณฑ์ >= 2', 'bg-light text-secondary');
+      } else if (Number(doVal) >= 2) {
+        setB('badgeDo', 'ผ่านเกณฑ์', 'st-ok');
+      } else {
+        setB('badgeDo', 'ต่ำกว่าเกณฑ์', 'st-fail');
+      }
+
+      const svVal = document.getElementById('inpSv30').value;
+      if (svVal === '') {
+        setB('badgeSv30', 'มาตรฐาน 150–300', 'bg-light text-secondary');
+      } else if (Number(svVal) >= 150 && Number(svVal) <= 300) {
+        setB('badgeSv30', 'สมดุลดี', 'st-ok');
+      } else if (Number(svVal) < 150) {
+        setB('badgeSv30', 'ตะกอนน้อย (<150)', 'st-warn');
+      } else {
+        setB('badgeSv30', 'ตะกอนสูง (>300)', 'st-warn');
+      }
+    }
+
+    function resetFormToNew() {
+      document.getElementById('wwForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('editModeBar').classList.add('d-none');
+      document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i> บันทึกผลการตรวจสอบ';
+      document.getElementById('inpDate').value = getTodayYMD();
+      const savedInspector = localStorage.getItem(STORAGE_INSPECTOR_KEY) || 'คุณไพบูลย์ เย็นรัมย์';
+      document.getElementById('inpInspector').value = savedInspector;
+      selectClChip('ปกติ');
+      updateFyPreview();
+      updateLiveBadges();
+    }
+
+    function selectClChip(val) {
+      document.getElementById('inpClStatus').value = val;
+      document.querySelectorAll('#clStatusChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === val);
+      });
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById('inpDate').value;
+      const inspector = document.getElementById('inpInspector').value.trim();
+      const ph = document.getElementById('inpPh').value;
+      const temp = document.getElementById('inpTemp').value;
+      const doVal = document.getElementById('inpDo').value;
+
+      if (!date || !inspector || ph === '' || temp === '' || doVal === '') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรอกข้อมูลไม่ครบถ้วน',
+          text: 'กรุณาระบุ วันที่, ผู้ตรวจเช็ค, ค่า pH, อุณหภูมิ และค่า DO ให้ครบถ้วน',
+          confirmButtonColor: '#0ea5e9'
+        });
+        return;
+      }
+
+      const payloadData = {
+        id: document.getElementById('editId').value || '',
+        date: date,
+        fiscalYear: getFiscalYear(date),
+        clStatus: document.getElementById('inpClStatus').value,
+        resCl2: document.getElementById('inpResCl2').value,
+        ph: ph,
+        temp: temp,
+        doVal: doVal,
+        sv30: document.getElementById('inpSv30').value,
+        hm1: document.getElementById('inpHm1').value,
+        hm2: document.getElementById('inpHm2').value,
+        hm3: document.getElementById('inpHm3').value,
+        inspector: inspector,
+        remarks: document.getElementById('inpRemarks').value.trim()
+      };
+      payloadData.status = evaluateStatusClient(payloadData);
+
+      // แจ้งเตือนหากวันที่นี้เคยบันทึกแล้ว (เฉพาะกรณีเพิ่มใหม่)
+      if (!payloadData.id && allRecords.some(r => r.date === date)) {
+        const dupConfirm = await Swal.fire({
+          icon: 'question',
+          title: 'พบข้อมูลของวันที่นี้แล้ว',
+          text: `วันที่ ${formatThaiDate(date)} มีบันทึกในระบบอยู่แล้ว ต้องการบันทึกเพิ่มอีก 1 รายการหรือไม่?`,
+          showCancelButton: true,
+          confirmButtonText: 'บันทึกเพิ่ม',
+          cancelButtonText: 'ยกเลิก',
+          confirmButtonColor: '#0ea5e9'
+        });
+        if (!dupConfirm.isConfirmed) return;
+      }
+
+      // Confirmation Preview Modal
+      const confirmRes = await Swal.fire({
+        title: payloadData.id ? 'ยืนยันการแก้ไขข้อมูล?' : 'ยืนยันการบันทึกข้อมูล?',
+        html: `
+          <div class="text-start small bg-light p-3 rounded-3 border">
+            <div class="d-flex justify-content-between mb-2">
+              <strong>วันที่: ${escapeHtml(formatThaiDate(date))}</strong>
+              ${getStatusBadgeHtml(payloadData.status)}
+            </div>
+            <div>คลอรีน: <strong>${escapeHtml(payloadData.clStatus)}</strong> ${payloadData.resCl2 !== '' ? `(${escapeHtml(payloadData.resCl2)} ppm)` : ''}</div>
+            <div class="mt-1">pH: <strong>${escapeHtml(ph)}</strong> | อุณหภูมิ: <strong>${escapeHtml(temp)} °C</strong></div>
+            <div>DO: <strong>${escapeHtml(doVal)} ppm</strong> | SV-30: <strong>${payloadData.sv30 !== '' ? escapeHtml(payloadData.sv30) + ' ml/l' : '-'}</strong></div>
+            <div class="mt-1 text-muted">ผู้ตรวจ: ${escapeHtml(inspector)}</div>
+          </div>
+        `,
+        icon: payloadData.status === 'เกินมาตรฐาน' ? 'warning' : 'question',
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-check me-1"></i> บันทึกข้อมูล',
+        cancelButtonText: 'กลับไปแก้ไข',
+        confirmButtonColor: '#0ea5e9'
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      localStorage.setItem(STORAGE_INSPECTOR_KEY, inspector);
+
+      if (isDemoMode) {
+        const nowStr = getTodayYMD() + ' ' + new Date().toTimeString().slice(0, 8);
+        const rec = {
+          ...payloadData,
+          id: payloadData.id || ('DEMO-' + Date.now()),
+          resCl2: payloadData.resCl2 !== '' ? Number(payloadData.resCl2) : '',
+          ph: Number(payloadData.ph),
+          temp: Number(payloadData.temp),
+          doVal: Number(payloadData.doVal),
+          sv30: payloadData.sv30 !== '' ? Number(payloadData.sv30) : '',
+          updatedAt: nowStr
+        };
+        if (payloadData.id) {
+          allRecords = allRecords.map(r => r.id === payloadData.id ? rec : r);
+        } else {
+          allRecords.unshift(rec);
+        }
+        allRecords.sort((a, b) => (a.date < b.date ? 1 : -1));
+        saveToLocalCache(allRecords);
+        onDataUpdated();
+        resetFormToNew();
+        Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ (โหมดทดสอบ)', timer: 1500, showConfirmButton: false });
+        return;
+      }
+
+      Swal.fire({
+        title: 'กำลังบันทึกข้อมูล...',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        // ใช้ text/plain เพื่อเลี่ยง CORS Preflight ทำให้ส่งเข้า GAS เร็วมาก
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'save', data: payloadData })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.message || 'บันทึกไม่สำเร็จ');
+
+        // อัปเดต State ทันทีโดยไม่ต้องรอโหลดทั้งชีตใหม่
+        const saved = json.record;
+        if (payloadData.id) {
+          allRecords = allRecords.map(r => r.id === saved.id ? saved : r);
+        } else {
+          allRecords.unshift(saved);
+        }
+        allRecords.sort((a, b) => (a.date < b.date ? 1 : -1));
+        saveToLocalCache(allRecords);
+        onDataUpdated();
+        resetFormToNew();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'บันทึกข้อมูลเรียบร้อย',
+          text: `สถานะภาพรวม: ${saved.status}`,
+          timer: 1800,
+          showConfirmButton: false
+        });
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      }
+    }
+
+    // =====================================================================
+    // DASHBOARD FILTERS & ANALYTICS
+    // =====================================================================
+    function populateFilterDropdowns() {
+      const fltFy = document.getElementById('fltFy');
+      const prevFy = fltFy.value;
+      const fySet = new Set([getFiscalYear(getTodayYMD())]);
+      allRecords.forEach(r => fySet.add(Number(r.fiscalYear) || getFiscalYear(r.date)));
+      const fyList = Array.from(fySet).sort((a, b) => b - a);
+
+      fltFy.innerHTML = '<option value="ALL">ทุกปีงบประมาณ</option>' +
+        fyList.map(fy => `<option value="${fy}">FY ${fy} (พ.ค. ${fy} – เม.ย. ${fy + 1})</option>`).join('');
+
+      if (prevFy && Array.from(fltFy.options).some(o => o.value === prevFy)) {
+        fltFy.value = prevFy;
+      } else {
+        fltFy.value = String(fyList[0]);
+      }
+
+      // Chlorine statuses
+      const fltCl = document.getElementById('fltClStatus');
+      const prevCl = fltCl.value;
+      const clSet = new Set(allRecords.map(r => r.clStatus).filter(Boolean));
+      fltCl.innerHTML = '<option value="ALL">ทั้งหมด</option>' +
+        Array.from(clSet).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (prevCl && Array.from(fltCl.options).some(o => o.value === prevCl)) fltCl.value = prevCl;
+
+      // Inspectors
+      const fltIns = document.getElementById('fltInspector');
+      const prevIns = fltIns.value;
+      const insSet = new Set(allRecords.map(r => r.inspector).filter(Boolean));
+      fltIns.innerHTML = '<option value="ALL">ผู้ตรวจทุกคน</option>' +
+        Array.from(insSet).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (prevIns && Array.from(fltIns.options).some(o => o.value === prevIns)) fltIns.value = prevIns;
+    }
+
+    function applyFiltersAndRender() {
+      const fyVal = document.getElementById('fltFy').value;
+      const mVal = document.getElementById('fltMonth').value;
+      const stVal = document.getElementById('fltStatus').value;
+      const clVal = document.getElementById('fltClStatus').value;
+      const insVal = document.getElementById('fltInspector').value;
+
+      filteredRecords = allRecords.filter(r => {
+        const fy = String(r.fiscalYear || getFiscalYear(r.date));
+        const p = parseYMD(r.date);
+        if (fyVal !== 'ALL' && fy !== fyVal) return false;
+        if (mVal !== 'ALL' && (!p || String(p.m) !== mVal)) return false;
+        if (stVal !== 'ALL' && r.status !== stVal) return false;
+        if (clVal !== 'ALL' && r.clStatus !== clVal) return false;
+        if (insVal !== 'ALL' && r.inspector !== insVal) return false;
+        return true;
+      });
+
+      renderKPIs(filteredRecords);
+      renderTrendChart(filteredRecords);
+      renderMonthlyChart(filteredRecords, fyVal);
+    }
+
+    function avg(arr) {
+      const nums = arr.filter(v => v !== '' && v !== null && !isNaN(Number(v))).map(Number);
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function renderKPIs(data) {
+      const total = data.length;
+      const failCount = data.filter(r => r.status === 'เกินมาตรฐาน').length;
+      const warnCount = data.filter(r => r.status === 'เฝ้าระวัง').length;
+      const clIssues = data.filter(r => r.clStatus && r.clStatus !== 'ปกติ').length;
+      const legalPassRate = total ? (((total - failCount) / total) * 100).toFixed(1) : '0.0';
+
+      const avgPh = avg(data.map(r => r.ph));
+      const avgTemp = avg(data.map(r => r.temp));
+      const avgDo = avg(data.map(r => r.doVal));
+      const avgSv = avg(data.map(r => r.sv30));
+
+      document.getElementById('kpiTotal').textContent = total.toLocaleString();
+      document.getElementById('kpiPassRate').textContent = `ผ่านเกณฑ์กฎหมาย ${legalPassRate}%`;
+      document.getElementById('kpiPh').textContent = avgPh !== null ? avgPh.toFixed(2) : '-';
+      document.getElementById('kpiTemp').textContent = `อุณหภูมิเฉลี่ย ${avgTemp !== null ? avgTemp.toFixed(1) : '-'} °C`;
+      document.getElementById('kpiDo').textContent = avgDo !== null ? avgDo.toFixed(2) : '-';
+      document.getElementById('kpiSv30').textContent = `SV-30 เฉลี่ย ${avgSv !== null ? Math.round(avgSv) : '-'} ml/l`;
+      document.getElementById('kpiAlerts').textContent = (failCount + warnCount).toLocaleString();
+      document.getElementById('kpiClIssues').textContent = `ระบบคลอรีนไม่ปกติ ${clIssues} วัน`;
+    }
+
+    function renderTrendChart(data) {
+      const ctx = document.getElementById('trendChart').getContext('2d');
+      const sorted = [...data].sort((a, b) => (a.date > b.date ? 1 : -1));
+      const labels = sorted.map(r => formatThaiDate(r.date));
+
+      const metaMap = {
+        ph: { label: 'ค่า pH', color: '#0ea5e9', minStd: 5, maxStd: 9, unit: '' },
+        doVal: { label: 'ค่า DO (ppm)', color: '#8b5cf6', minStd: 2, maxStd: null, unit: ' ppm' },
+        sv30: { label: 'ค่า SV-30 (ml/l)', color: '#f59e0b', minStd: 150, maxStd: 300, unit: ' ml/l' },
+        temp: { label: 'อุณหภูมิ (°C)', color: '#10b981', minStd: null, maxStd: 45, unit: ' °C' }
+      };
+      const cfg = metaMap[activeChartParam];
+      const series = sorted.map(r => (r[activeChartParam] === '' || r[activeChartParam] === null) ? null : Number(r[activeChartParam]));
+
+      const datasets = [{
+        label: cfg.label,
+        data: series,
+        borderColor: cfg.color,
+        backgroundColor: cfg.color + '22',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.25,
+        fill: true,
+        spanGaps: true
+      }];
+
+      if (cfg.minStd !== null && labels.length > 0) {
+        datasets.push({
+          label: `เกณฑ์ต่ำสุด (${cfg.minStd})`,
+          data: labels.map(() => cfg.minStd),
+          borderColor: '#ef4444',
+          borderWidth: 1.5,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false
+        });
+      }
+      if (cfg.maxStd !== null && labels.length > 0) {
+        datasets.push({
+          label: `เกณฑ์สูงสุด (${cfg.maxStd})`,
+          data: labels.map(() => cfg.maxStd),
+          borderColor: '#f97316',
+          borderWidth: 1.5,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      if (trendChartObj) trendChartObj.destroy();
+      trendChartObj = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { font: { family: 'Prompt', size: 10 }, maxRotation: 45 } },
+            y: { beginAtZero: activeChartParam === 'sv30' || activeChartParam === 'doVal', ticks: { font: { family: 'Prompt', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderMonthlyChart(data, fyVal) {
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      const okCounts = {};
+      const warnCounts = {};
+      const failCounts = {};
+      FISCAL_MONTH_ORDER.forEach(m => { okCounts[m] = 0; warnCounts[m] = 0; failCounts[m] = 0; });
+
+      data.forEach(r => {
+        const p = parseYMD(r.date);
+        if (!p) return;
+        if (r.status === 'เกินมาตรฐาน') failCounts[p.m]++;
+        else if (r.status === 'เฝ้าระวัง') warnCounts[p.m]++;
+        else okCounts[p.m]++;
+      });
+
+      const labels = FISCAL_MONTH_ORDER.map(m => {
+        if (fyVal !== 'ALL') {
+          const yr = m >= 5 ? Number(fyVal) : Number(fyVal) + 1;
+          return `${THAI_MONTH_SHORT[m]} ${String(yr).slice(-2)}`;
+        }
+        return THAI_MONTH_SHORT[m];
+      });
+
+      if (monthlyChartObj) monthlyChartObj.destroy();
+      monthlyChartObj = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'ปกติ', data: FISCAL_MONTH_ORDER.map(m => okCounts[m]), backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'เฝ้าระวัง', data: FISCAL_MONTH_ORDER.map(m => warnCounts[m]), backgroundColor: '#f59e0b', borderRadius: 4 },
+            { label: 'เกินมาตรฐาน', data: FISCAL_MONTH_ORDER.map(m => failCounts[m]), backgroundColor: '#ef4444', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } },
+          scales: {
+            x: { stacked: true, ticks: { font: { family: 'Prompt', size: 10 } } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { family: 'Prompt', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // =====================================================================
+    // HISTORY LIST, DETAIL MODAL, EDIT & DELETE
+    // =====================================================================
+    function renderHistoryList() {
+      const q = (document.getElementById('histSearch').value || '').trim().toLowerCase();
+      const baseList = filteredRecords.length || document.getElementById('fltFy').value !== 'ALL' ? filteredRecords : allRecords;
+      const list = q ? baseList.filter(r =>
+        (r.date || '').toLowerCase().includes(q) ||
+        formatThaiDate(r.date).toLowerCase().includes(q) ||
+        (r.inspector || '').toLowerCase().includes(q) ||
+        (r.clStatus || '').toLowerCase().includes(q) ||
+        (r.remarks || '').toLowerCase().includes(q)
+      ) : baseList;
+
+      document.getElementById('histCount').textContent = list.length;
+      const container = document.getElementById('historyContainer');
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="text-center py-5 text-muted">
+            <i class="fa-solid fa-folder-open fs-1 mb-2 opacity-50"></i>
+            <div>ไม่พบข้อมูลตามเงื่อนไขที่เลือก</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(r => `
+        <div class="record-item" data-id="${escapeHtml(r.id)}">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <span class="fw-semibold text-dark">${escapeHtml(formatThaiDate(r.date))}</span>
+              <span class="badge bg-light text-secondary border ms-1">FY ${escapeHtml(r.fiscalYear)}</span>
+            </div>
+            ${getStatusBadgeHtml(r.status)}
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-3">
+              <div class="metric-mini">
+                <div class="m-lbl">pH</div>
+                <div class="m-num">${r.ph !== '' ? escapeHtml(r.ph) : '-'}</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-mini">
+                <div class="m-lbl">Temp</div>
+                <div class="m-num">${r.temp !== '' ? escapeHtml(r.temp) + '°' : '-'}</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-mini">
+                <div class="m-lbl">DO</div>
+                <div class="m-num">${r.doVal !== '' ? escapeHtml(r.doVal) : '-'}</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="metric-mini">
+                <div class="m-lbl">SV-30</div>
+                <div class="m-num">${r.sv30 !== '' ? escapeHtml(r.sv30) : '-'}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center small text-secondary">
+            <span class="text-truncate me-2">
+              <i class="fa-solid fa-droplet text-info me-1"></i>${escapeHtml(r.clStatus)}${r.resCl2 !== '' ? ` (${escapeHtml(r.resCl2)} ppm)` : ''}
+            </span>
+            <span class="text-nowrap"><i class="fa-solid fa-user-check me-1"></i>${escapeHtml(r.inspector || '-')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function openRecordDetail(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+
+      const res = await Swal.fire({
+        title: `รายละเอียดวันที่ ${formatThaiDate(rec.date)}`,
+        html: `
+          <div class="text-start small">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge bg-primary-subtle text-primary">ปีงบประมาณ FY ${escapeHtml(rec.fiscalYear)}</span>
+              ${getStatusBadgeHtml(rec.status)}
+            </div>
+            <table class="table table-sm table-bordered mb-2">
+              <tbody>
+                <tr><th class="bg-light" style="width:45%">สถานะคลอรีน</th><td>${escapeHtml(rec.clStatus)}</td></tr>
+                <tr><th class="bg-light">Res. CL2 (<1 ppm)</th><td>${rec.resCl2 !== '' ? escapeHtml(rec.resCl2) + ' ppm' : '-'}</td></tr>
+                <tr><th class="bg-light">ค่า pH (5–9)</th><td>${rec.ph !== '' ? escapeHtml(rec.ph) : '-'}</td></tr>
+                <tr><th class="bg-light">อุณหภูมิ (<45 °C)</th><td>${rec.temp !== '' ? escapeHtml(rec.temp) + ' °C' : '-'}</td></tr>
+                <tr><th class="bg-light">ค่า DO (≥2 ppm)</th><td>${rec.doVal !== '' ? escapeHtml(rec.doVal) + ' ppm' : '-'}</td></tr>
+                <tr><th class="bg-light">SV-30 (150–300)</th><td>${rec.sv30 !== '' ? escapeHtml(rec.sv30) + ' ml/l' : '-'}</td></tr>
+                <tr><th class="bg-light">Hour Meter (1/2/3)</th><td>${rec.hm1 || '-'} / ${rec.hm2 || '-'} / ${rec.hm3 || '-'}</td></tr>
+                <tr><th class="bg-light">ผู้ตรวจเช็ค</th><td>${escapeHtml(rec.inspector || '-')}</td></tr>
+                <tr><th class="bg-light">หมายเหตุ</th><td>${escapeHtml(rec.remarks || '-')}</td></tr>
+              </tbody>
+            </table>
+            <div class="text-muted text-end" style="font-size:0.72rem;">บันทึกเมื่อ: ${escapeHtml(rec.updatedAt || '-')}</div>
+          </div>
+        `,
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-pen me-1"></i> แก้ไข',
+        denyButtonText: '<i class="fa-solid fa-trash me-1"></i> ลบ',
+        cancelButtonText: 'ปิด',
+        confirmButtonColor: '#0ea5e9',
+        denyButtonColor: '#ef4444'
+      });
+
+      if (res.isConfirmed) {
+        loadRecordToForm(rec);
+      } else if (res.isDenied) {
+        confirmDeleteRecord(rec);
+      }
+    }
+
+    function loadRecordToForm(rec) {
+      document.getElementById('editId').value = rec.id;
+      document.getElementById('editDateLabel').textContent = formatThaiDate(rec.date);
+      document.getElementById('editModeBar').classList.remove('d-none');
+      document.getElementById('btnSubmit').innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i> อัปเดตข้อมูลที่แก้ไข';
+
+      document.getElementById('inpDate').value = rec.date;
+      document.getElementById('inpInspector').value = rec.inspector || '';
+      selectClChip(rec.clStatus || 'ปกติ');
+      document.getElementById('inpResCl2').value = rec.resCl2 !== '' ? rec.resCl2 : '';
+      document.getElementById('inpPh').value = rec.ph !== '' ? rec.ph : '';
+      document.getElementById('inpTemp').value = rec.temp !== '' ? rec.temp : '';
+      document.getElementById('inpDo').value = rec.doVal !== '' ? rec.doVal : '';
+      document.getElementById('inpSv30').value = rec.sv30 !== '' ? rec.sv30 : '';
+      document.getElementById('inpHm1').value = rec.hm1 !== '' ? rec.hm1 : '';
+      document.getElementById('inpHm2').value = rec.hm2 !== '' ? rec.hm2 : '';
+      document.getElementById('inpHm3').value = rec.hm3 !== '' ? rec.hm3 : '';
+      document.getElementById('inpRemarks').value = rec.remarks || '';
+
+      updateFyPreview();
+      updateLiveBadges();
+      switchView('formView');
+    }
+
+    async function confirmDeleteRecord(rec) {
+      const ok = await Swal.fire({
+        icon: 'warning',
+        title: 'ยืนยันการลบข้อมูล?',
+        text: `ต้องการลบข้อมูลวันที่ ${formatThaiDate(rec.date)} ใช่หรือไม่?`,
+        showCancelButton: true,
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#ef4444'
+      });
+      if (!ok.isConfirmed) return;
+
+      if (isDemoMode) {
+        allRecords = allRecords.filter(r => r.id !== rec.id);
+        saveToLocalCache(allRecords);
+        onDataUpdated();
+        Swal.fire({ icon: 'success', title: 'ลบข้อมูลแล้ว', timer: 1200, showConfirmButton: false });
+        return;
+      }
+
+      Swal.fire({ title: 'กำลังลบข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'delete', id: rec.id })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.message || 'ลบไม่สำเร็จ');
+
+        allRecords = allRecords.filter(r => r.id !== rec.id);
+        saveToLocalCache(allRecords);
+        onDataUpdated();
+        Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อย', timer: 1400, showConfirmButton: false });
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      }
+    }
+
+    // =====================================================================
+    // EXPORT EXCEL (.xlsx)
+    // =====================================================================
+    function exportToExcel() {
+      if (!filteredRecords.length) {
+        Swal.fire('ไม่มีข้อมูลสำหรับส่งออก', 'กรุณาปรับตัวกรองให้มีรายการข้อมูลก่อน', 'info');
+        return;
+      }
+      const rows = filteredRecords.map(r => ({
+        'วันที่ตรวจ': r.date,
+        'ปีงบประมาณ (ค.ศ.)': 'FY ' + r.fiscalYear,
+        'สถานะคลอรีน': r.clStatus,
+        'Res. CL2 (ppm)': r.resCl2,
+        'pH (5-9)': r.ph,
+        'อุณหภูมิ (°C)': r.temp,
+        'DO (ppm)': r.doVal,
+        'SV-30 (ml/l)': r.sv30,
+        'Hour Meter No.1': r.hm1,
+        'Hour Meter No.2': r.hm2,
+        'Hour Meter No.3': r.hm3,
+        'สถานะภาพรวม': r.status,
+        'ผู้ทำการตรวจเช็ค': r.inspector,
+        'หมายเหตุ': r.remarks
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Wastewater_Log');
+      const fy = document.getElementById('fltFy').value;
+      XLSX.writeFile(wb, `Wastewater_Report_FY_${fy}_${getTodayYMD()}.xlsx`);
+    }
+
+    // =====================================================================
+    // INIT EVENT LISTENERS
+    // =====================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initial form setup
+      resetFormToNew();
+
+      // Instant load from cache first (0ms wait)
+      const cached = loadFromLocalCache();
+      if (cached && cached.length) {
+        allRecords = cached;
+        onDataUpdated();
+      }
+      // Then sync live data from Google Sheets in background
+      fetchRecords(false);
+
+      // Navigation clicks
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Sync button
+      document.getElementById('btnSync').addEventListener('click', () => fetchRecords(true));
+
+      // Chlorine chips
+      document.querySelectorAll('#clStatusChips .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectClChip(btn.dataset.val));
+      });
+
+      // Live input listeners
+      document.getElementById('inpDate').addEventListener('change', updateFyPreview);
+      ['inpResCl2', 'inpPh', 'inpTemp', 'inpDo', 'inpSv30'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLiveBadges);
+      });
+
+      // Form submit & cancel edit
+      document.getElementById('wwForm').addEventListener('submit', handleFormSubmit);
+      document.getElementById('btnCancelEdit').addEventListener('click', resetFormToNew);
+
+      // Dashboard filters
+      ['fltFy', 'fltMonth', 'fltStatus', 'fltClStatus', 'fltInspector'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          applyFiltersAndRender();
+          renderHistoryList();
+        });
+      });
+
+      document.getElementById('btnResetFilter').addEventListener('click', () => {
+        document.getElementById('fltMonth').value = 'ALL';
+        document.getElementById('fltStatus').value = 'ALL';
+        document.getElementById('fltClStatus').value = 'ALL';
+        document.getElementById('fltInspector').value = 'ALL';
+        applyFiltersAndRender();
+        renderHistoryList();
+      });
+
+      document.getElementById('btnExportExcel').addEventListener('click', exportToExcel);
+
+      // Chart parameter switcher
+      document.querySelectorAll('#chartParamGroup button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeChartParam = btn.dataset.param;
+          document.querySelectorAll('#chartParamGroup button').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('btn-primary', active);
+            b.classList.toggle('btn-outline-primary', !active);
+            b.classList.toggle('active', active);
+          });
+          renderTrendChart(filteredRecords);
+        });
+      });
+
+      // History search & delegation click
+      document.getElementById('histSearch').addEventListener('input', renderHistoryList);
+      document.getElementById('historyContainer').addEventListener('click', (e) => {
+        const item = e.target.closest('.record-item');
+        if (item && item.dataset.id) {
+          openRecordDetail(item.dataset.id);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
